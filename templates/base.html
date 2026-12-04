@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="{{ preferred_lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}KRISHI MITRA 360° | ಕೃಷಿ ಮಿತ್ರ 360°{% endblock %} - Your Smart Digital Farming Companion</title>
+    <!-- Google Fonts: Inter and Noto Sans Kannada -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- TOPBAR -->
+    <header class="km-topbar d-flex align-items-center justify-content-between px-3 px-lg-4 sticky-top">
+        <div class="d-flex align-items-center gap-3">
+            {% if session.get('user_id') %}
+            <button class="btn btn-sm btn-light border d-lg-none" id="kmSidebarToggle" aria-label="Toggle Navigation">
+                <i class="fa-solid fa-bars fa-lg text-success"></i>
+            </button>
+            {% endif %}
+            <a href="{% if session.get('user_id') %}{{ url_for('dashboard') }}{% else %}{{ url_for('index') }}{% endif %}" class="km-brand">
+                <div class="km-brand-logo">
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+                <div>
+                    <div class="km-brand-title">KRISHI MITRA 360°</div>
+                    <div class="km-brand-subtitle d-none d-sm-block">ಕೃಷಿ ಮಿತ್ರ • Team BhoomiByte (INVENTRON 2026)</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 gap-md-3">
+            <!-- Language Switcher -->
+            <div class="dropdown">
+                <button class="btn btn-sm btn-light border dropdown-toggle fw-semibold d-flex align-items-center gap-2 px-2 px-md-3" type="button" data-bs-toggle="dropdown">
+                    <i class="fa-solid fa-language text-success"></i>
+                    <span>
+                        {% if preferred_lang == 'kn' %}ಕನ್ನಡ
+                        {% elif preferred_lang == 'hi' %}हिंदी
+                        {% else %}English{% endif %}
+                    </span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li><a class="dropdown-item d-flex justify-content-between {% if preferred_lang == 'kn' %}active{% endif %}" href="{{ url_for('set_language', lang='kn') }}"><span>ಕನ್ನಡ (Kannada)</span> {% if preferred_lang == 'kn' %}<i class="fa-solid fa-check"></i>{% endif %}</a></li>
+                    <li><a class="dropdown-item d-flex justify-content-between {% if preferred_lang == 'en' %}active{% endif %}" href="{{ url_for('set_language', lang='en') }}"><span>English</span> {% if preferred_lang == 'en' %}<i class="fa-solid fa-check"></i>{% endif %}</a></li>
+                    <li><a class="dropdown-item d-flex justify-content-between {% if preferred_lang == 'hi' %}active{% endif %}" href="{{ url_for('set_language', lang='hi') }}"><span>हिंदी (Hindi)</span> {% if preferred_lang == 'hi' %}<i class="fa-solid fa-check"></i>{% endif %}</a></li>
+                </ul>
+            </div>
+
+            {% if current_user %}
+            <!-- Notifications Dropdown -->
+            <div class="dropdown">
+                <button class="btn btn-sm btn-light border position-relative p-2 px-md-3" type="button" data-bs-toggle="dropdown">
+                    <i class="fa-regular fa-bell fa-lg text-success"></i>
+                    {% if unread_notifications %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="kmNotificationBadge">
+                        {{ unread_notifications|length }}
+                    </span>
+                    {% endif %}
+                </button>
+                <div class="dropdown-menu dropdown-menu-end shadow-lg p-0" style="width: 320px; max-width: 90vw;">
+                    <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+                        <span class="fw-bold small text-uppercase">ಸೂಚನೆಗಳು / Notifications</span>
+                        <span class="badge bg-success rounded-pill">{{ unread_notifications|length }} New</span>
+                    </div>
+                    <div class="list-group list-group-flush" style="max-height: 280px; overflow-y: auto;">
+                        {% for n in unread_notifications %}
+                        <a href="{{ n.link_url or '#' }}" class="list-group-item list-group-item-action p-3 bg-light" onclick="markNotificationRead({{ n.id }}, this)">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="fw-bold text-success small">{{ n.title }}</span>
+                                <small class="text-muted" style="font-size: 0.7rem;">{{ n.created_at.strftime('%H:%M') }}</small>
+                            </div>
+                            <p class="mb-0 text-muted small" style="font-size: 0.82rem;">{{ n.message }}</p>
+                        </a>
+                        {% else %}
+                        <div class="p-4 text-center text-muted small">
+                            <i class="fa-solid fa-check-circle fa-2x mb-2 text-success"></i>
+                            <div>ಹೊಸ ಸಂದೇಶಗಳಿಲ್ಲ / No new notifications</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Menu -->
+            <div class="dropdown">
+                <button class="btn btn-sm btn-light border d-flex align-items-center gap-2 px-2 px-md-3" type="button" data-bs-toggle="dropdown">
+                    <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-weight: 700; font-size: 0.85rem;">
+                        {{ current_user.full_name[0] }}
+                    </div>
+                    <span class="d-none d-md-inline fw-semibold text-truncate" style="max-width: 140px;">{{ current_user.full_name.split(' ')[0] }}</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li class="px-3 py-2 border-bottom">
+                        <div class="fw-bold text-dark">{{ current_user.full_name }}</div>
+                        <div class="text-muted small"><i class="fa-solid fa-phone me-1"></i>{{ current_user.phone }}</div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle mt-1 text-uppercase">{{ current_user.role }}</span>
+                    </li>
+                    <li><a class="dropdown-item py-2" href="{{ url_for('profile') }}"><i class="fa-regular fa-user me-2 text-success"></i>My Farm Profile</a></li>
+                    {% if current_user.role == 'admin' %}
+                    <li><a class="dropdown-item py-2" href="{{ url_for('admin_dashboard') }}"><i class="fa-solid fa-chart-line me-2 text-primary"></i>Admin Dashboard</a></li>
+                    {% endif %}
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item py-2 text-danger" href="{{ url_for('logout') }}"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>ಲಾಗ್‌ಔಟ್ / Logout</a></li>
+                </ul>
+            </div>
+
+            {% else %}
+            <!-- Unauthenticated Actions -->
+            <a href="{{ url_for('login') }}" class="btn btn-sm btn-km-outline">ಲಾಗಿನ್ / Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-sm btn-km-primary d-none d-sm-inline-block">ನೋಂದಣಿ / Register</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="d-flex">
+        {% if session.get('user_id') %}
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="km-sidebar" id="kmSidebar">
+            <div class="km-nav-category">ಮುಖ್ಯ / Main</div>
+            <a href="{{ url_for('dashboard') }}" class="km-nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span>ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ / Dashboard</span>
+            </a>
+
+            <div class="km-nav-category">AI ಕೃಷಿ ಸಂಗಾತಿ / AI Companion</div>
+            <a href="{{ url_for('crop_advisor') }}" class="km-nav-link {% if request.endpoint == 'crop_advisor' %}active{% endif %}">
+                <i class="fa-solid fa-seedling"></i>
+                <span>AI ಬೆಳೆ ಸಲಹೆಗಾರ / Crop Advisor</span>
+            </a>
+            <a href="{{ url_for('disease_scanner') }}" class="km-nav-link {% if request.endpoint == 'disease_scanner' %}active{% endif %}">
+                <i class="fa-solid fa-camera-retro"></i>
+                <span>AI ರೋಗ ಸ್ಕ್ಯಾನರ್ / Disease Scanner</span>
+            </a>
+            <a href="{{ url_for('voice_assistant') }}" class="km-nav-link {% if request.endpoint == 'voice_assistant' %}active{% endif %}">
+                <i class="fa-solid fa-microphone-lines"></i>
+                <span>ಧ್ವನಿ ಸಹಾಯಕ / Voice Assistant</span>
+            </a>
+
+            <div class="km-nav-category">ಹವಾಮಾನ ಮತ್ತು ಮಾರುಕಟ್ಟೆ / Weather & Market</div>
+            <a href="{{ url_for('weather') }}" class="km-nav-link {% if request.endpoint == 'weather' %}active{% endif %}">
+                <i class="fa-solid fa-cloud-sun-rain"></i>
+                <span>ಲೈವ್ ಹವಾಮಾನ / Weather Assistant</span>
+            </a>
+            <a href="{{ url_for('market_connect') }}" class="km-nav-link {% if request.endpoint == 'market_connect' %}active{% endif %}">
+                <i class="fa-solid fa-store"></i>
+                <span>ಮಾರುಕಟ್ಟೆ ದರ / Market Connect</span>
+            </a>
+
+            <div class="km-nav-category">ಕ್ಷೇತ್ರ ನಿರ್ವಹಣೆ / Farm Management</div>
+            <a href="{{ url_for('soil_guide') }}" class="km-nav-link {% if request.endpoint == 'soil_guide' %}active{% endif %}">
+                <i class="fa-solid fa-vial-virus"></i>
+                <span>ಮಣ್ಣು ಮತ್ತು ಗೊಬ್ಬರ / Soil Guide</span>
+            </a>
+            <a href="{{ url_for('irrigation') }}" class="km-nav-link {% if request.endpoint == 'irrigation' %}active{% endif %}">
+                <i class="fa-solid fa-droplet"></i>
+                <span>ಸ್ಮಾರ್ಟ್ ನೀರಾವರಿ / Smart Irrigation</span>
+            </a>
+            <a href="{{ url_for('calendar') }}" class="km-nav-link {% if request.endpoint == 'calendar' %}active{% endif %}">
+                <i class="fa-regular fa-calendar-check"></i>
+                <span>ಕೃಷಿ ಕ್ಯಾಲೆಂಡರ್ / Farming Calendar</span>
+            </a>
+            <a href="{{ url_for('livestock') }}" class="km-nav-link {% if request.endpoint == 'livestock' %}active{% endif %}">
+                <i class="fa-solid fa-cow"></i>
+                <span>ಜಾನುವಾರು ಪಾಲನೆ / Livestock</span>
+            </a>
+
+            <div class="km-nav-category">ಆರ್ಥಿಕತೆ ಮತ್ತು ಸಮುದಾಯ / Finance & Community</div>
+            <a href="{{ url_for('expense_tracker') }}" class="km-nav-link {% if request.endpoint == 'expense_tracker' %}active{% endif %}">
+                <i class="fa-solid fa-wallet"></i>
+                <span>ಆದಾಯ-ವೆಚ್ಚ / Expense Tracker</span>
+            </a>
+            <a href="{{ url_for('schemes') }}" class="km-nav-link {% if request.endpoint == 'schemes' %}active{% endif %}">
+                <i class="fa-solid fa-hand-holding-hand"></i>
+                <span>ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು / Govt Schemes</span>
+            </a>
+            <a href="{{ url_for('community') }}" class="km-nav-link {% if request.endpoint == 'community' %}active{% endif %}">
+                <i class="fa-solid fa-users"></i>
+                <span>ರೈತ ಸಮುದಾಯ / Farmer Community</span>
+            </a>
+
+            <div class="km-nav-category">ಖಾತೆ / Account</div>
+            <a href="{{ url_for('profile') }}" class="km-nav-link {% if request.endpoint == 'profile' %}active{% endif %}">
+                <i class="fa-regular fa-id-card"></i>
+                <span>ಪ್ರೊಫೈಲ್ / My Farm Profile</span>
+            </a>
+            {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="km-nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-shield-halved text-primary"></i>
+                <span class="text-primary fw-bold">ನಿರ್ವಾಹಕ / Admin Dashboard</span>
+            </a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="km-nav-link text-danger">
+                <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i>
+                <span>ಲಾಗ್‌ಔಟ್ / Logout</span>
+            </a>
+        </aside>
+        {% endif %}
+
+        <!-- MAIN BODY CONTENT -->
+        <main class="{% if session.get('user_id') %}km-main-content{% else %}container py-4 my-2{% endif %} flex-grow-1">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show rounded-3 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+                            <i class="fa-solid fa-circle-info fa-lg"></i>
+                            <div>{{ message }}</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Floating Voice Assistant Action Button -->
+    {% if session.get('user_id') and request.endpoint != 'voice_assistant' %}
+    <a href="{{ url_for('voice_assistant') }}" class="km-voice-fab km-voice-pulse" title="ಕೃಷಿ ಮಿತ್ರ ಧ್ವನಿ ಸಹಾಯಕ / AI Voice Assistant">
+        <i class="fa-solid fa-microphone"></i>
+    </a>
+    {% endif %}
+
+    <!-- Footer -->
+    <footer class="py-4 text-center text-muted small bg-white border-top mt-auto">
+        <div class="container">
+            <div class="fw-bold text-success mb-1">KRISHI MITRA 360° • ನಿಮ್ಮ ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಸಂಗಾತಿ</div>
+            <div>Built with <i class="fa-solid fa-heart text-danger"></i> by <strong>Team BhoomiByte</strong> for <strong>INVENTRON 2026</strong> Hackathon</div>
+            <div class="text-muted" style="font-size: 0.75rem;">Supporting Small & Marginal Farmers in Karnataka • Multilingual (ಕನ್ನಡ / English / हिंदी)</div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Main JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

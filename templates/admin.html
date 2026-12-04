@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}ನಿರ್ವಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ / Admin Dashboard - KRISHI MITRA 360°{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-primary mb-1">
+                <i class="fa-solid fa-shield-halved me-2"></i>BhoomiByte ನಿರ್ವಾಹಕ ನಿಯಂತ್ರಣ ಕೊಠಡಿ / Admin Control Panel
+            </h3>
+            <p class="text-muted mb-0">System Telemetry, User Management & Agricultural AI Screening Audit</p>
+        </div>
+        <span class="badge bg-primary text-white px-3 py-2 rounded-pill fw-bold">
+            <i class="fa-solid fa-server me-1"></i> System Operational • INVENTRON 2026
+        </span>
+    </div>
+
+    <!-- SYSTEM METRIC STATS CARDS -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="km-stat-card">
+                <div class="km-stat-icon green"><i class="fa-solid fa-users"></i></div>
+                <div>
+                    <div class="km-stat-label">ನೋಂದಾಯಿತ ರೈತರು / Farmers</div>
+                    <div class="km-stat-val">{{ total_users }}</div>
+                    <div class="small text-muted">Across Karnataka Districts</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="km-stat-card">
+                <div class="km-stat-icon orange"><i class="fa-solid fa-camera"></i></div>
+                <div>
+                    <div class="km-stat-label">ರೋಗ ಸ್ಕ್ಯಾನ್‌ಗಳು / AI Scans</div>
+                    <div class="km-stat-val">{{ total_scans }}</div>
+                    <div class="small text-muted">Computer Vision Screenings</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="km-stat-card">
+                <div class="km-stat-icon blue"><i class="fa-solid fa-comments"></i></div>
+                <div>
+                    <div class="km-stat-label">ಸಮುದಾಯ ಚರ್ಚೆಗಳು / Posts</div>
+                    <div class="km-stat-val">{{ total_posts }}</div>
+                    <div class="small text-muted">Farmer Queries & Replies</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="km-stat-card">
+                <div class="km-stat-icon gold"><i class="fa-solid fa-building-columns"></i></div>
+                <div>
+                    <div class="km-stat-label">ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು / Schemes</div>
+                    <div class="km-stat-val">{{ total_schemes }}</div>
+                    <div class="small text-muted">Verified Karnataka Subsidies</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- USERS MANAGEMENT TABLE -->
+    <div class="km-card mb-4">
+        <div class="km-card-header d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 text-dark">
+                <i class="fa-solid fa-user-gear text-primary me-2"></i>ಬಳಕೆದಾರರ ಪಟ್ಟಿ / Registered Users
+            </h5>
+            <span class="badge bg-light text-dark border">{{ users|length }} Active</span>
+        </div>
+        <div class="km-card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>ಹೆಸರು / Name</th>
+                            <th>ಮೊಬೈಲ್ / Phone</th>
+                            <th>ಬಳಕೆದಾರ ಹೆಸರು / Username</th>
+                            <th>ಪಾತ್ರ / Role</th>
+                            <th>ಭಾಷೆ / Lang</th>
+                            <th>ದಿನಾಂಕ / Registered</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>#{{ u.id }}</td>
+                            <td>
+                                <strong class="text-dark">{{ u.full_name }}</strong>
+                            </td>
+                            <td>{{ u.phone }}</td>
+                            <td>@{{ u.username }}</td>
+                            <td>
+                                <span class="badge {% if u.role == 'admin' %}bg-primary{% elif u.role == 'expert' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                    {{ u.role }}
+                                </span>
+                            </td>
+                            <td><span class="badge bg-light text-dark border text-uppercase">{{ u.preferred_language }}</span></td>
+                            <td class="text-muted">{{ u.created_at.strftime('%d %b %Y') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECENT AI SCANS AUDIT LOG -->
+    <div class="km-card mb-4">
+        <div class="km-card-header d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 text-dark">
+                <i class="fa-solid fa-microscope text-primary me-2"></i>ಇತ್ತೀಚಿನ AI ರೋಗ ತಪಾಸಣೆ ಲಾಗ್ / Disease Scan Audit Log
+            </h5>
+            <span class="badge bg-light text-dark border">{{ recent_scans|length }} Scans</span>
+        </div>
+        <div class="km-card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Scan ID</th>
+                            <th>ರೈತ / Farmer</th>
+                            <th>ಬೆಳೆ / Crop</th>
+                            <th>ಪತ್ತೆಯಾದ ರೋಗ / Detected Disease</th>
+                            <th>ವಿಶ್ವಾಸಾರ್ಹತೆ / Confidence</th>
+                            <th>ತೀವ್ರತೆ / Severity</th>
+                            <th>ದಿನಾಂಕ / Date</th>
+                            <th>ತಜ್ಞರ ಸಂಪರ್ಕ / Expert Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in recent_scans %}
+                        <tr>
+                            <td>#{{ s.id }}</td>
+                            <td>{{ s.user.full_name if s.user else 'Unknown' }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ s.crop_name }}</span></td>
+                            <td><strong class="text-dark">{{ s.detected_disease.split('(')[0] }}</strong></td>
+                            <td><strong class="text-success">{{ s.confidence_score }}%</strong></td>
+                            <td>
+                                <span class="badge {% if s.severity == 'Severe' %}bg-danger{% elif s.severity == 'Moderate' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                    {{ s.severity }}
+                                </span>
+                            </td>
+                            <td class="text-muted">{{ s.created_at.strftime('%d %b, %H:%M') }}</td>
+                            <td>
+                                {% if s.expert_consulted %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                    <i class="fa-solid fa-check me-1"></i>Consulted
+                                </span>
+                                {% else %}
+                                <span class="badge bg-light text-muted border">Self-Screened</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- SYSTEM HEALTH MONITOR -->
+    <div class="km-card p-4">
+        <h5 class="fw-bold text-dark mb-3">
+            <i class="fa-solid fa-heart-pulse text-danger me-2"></i>ಸಿಸ್ಟಮ್ ಆರೋಗ್ಯ ಮತ್ತು ಸಂಪರ್ಕ ಸ್ಥಿತಿ / System Health Status
+        </h5>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="p-3 bg-success-subtle rounded-3 border border-success-subtle d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-database fa-2x text-success"></i>
+                    <div>
+                        <div class="fw-bold text-success">SQLite Database</div>
+                        <div class="small text-muted">13 relational tables mounted & synced</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 bg-success-subtle rounded-3 border border-success-subtle d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-eye fa-2x text-success"></i>
+                    <div>
+                        <div class="fw-bold text-success">Pillow Vision Engine</div>
+                        <div class="small text-muted">Colorimetric & pattern classifiers ready</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 bg-success-subtle rounded-3 border border-success-subtle d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-cloud fa-2x text-success"></i>
+                    <div>
+                        <div class="fw-bold text-success">Agrometeorology Gateway</div>
+                        <div class="small text-muted">Open-Meteo live API + KSNDMC benchmark</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

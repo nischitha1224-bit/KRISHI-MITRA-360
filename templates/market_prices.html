@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}ಮಾರುಕಟ್ಟೆ ದರಗಳು / Market Connect - KRISHI MITRA 360°{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <!-- Header & Source Transparency -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-success mb-1">
+                <i class="fa-solid fa-store me-2"></i>ಮಾರುಕಟ್ಟೆ ದರಗಳು / Market Connect
+            </h3>
+            <p class="text-muted mb-0">Karnataka APMC Mandi Price Intelligence, Price Comparisons & 7-Day Trend Analysis</p>
+        </div>
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-bold">
+            <i class="fa-solid fa-shield-check me-1"></i> {{ market_data.source_badge }}
+        </span>
+    </div>
+
+    <!-- MANDI COMPARISON WIDGET -->
+    {% if comparison %}
+    <div class="card border-0 rounded-4 shadow-sm bg-white p-4 mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <span class="badge bg-warning text-dark mb-1">ಮಾರಾಟ ತಾಣ ಶಿಫಾರಸು / Best Mandi Selling Destination</span>
+                <h4 class="fw-bold text-dark mb-1">
+                    {{ comparison.crop }}: ಅತ್ಯುತ್ತಮ ದರ <strong>{{ comparison.best_mandi }}</strong> ನಲ್ಲಿ!
+                </h4>
+                <div class="text-muted small">
+                    Highest modal price available today: <strong class="text-success fs-5">₹{{ comparison.highest_price }} / Quintal</strong>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {% for m in comparison.mandis %}
+                <div class="p-2 px-3 rounded-3 bg-light border text-center">
+                    <div class="small text-muted">{{ m.mandi.split(' ')[0] }}</div>
+                    <div class="fw-bold text-success">₹{{ m.modal_price }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- SEARCH & FILTER CONTROLS -->
+    <div class="km-card p-3 mb-4">
+        <form method="GET" action="{{ url_for('market_connect') }}" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="fa-solid fa-magnifying-glass text-success"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="Search crop or mandi..." value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="commodity" class="form-select">
+                    <option value="All">ಎಲ್ಲಾ ಬೆಳೆಗಳು / All Crops</option>
+                    {% for c in market_data.available_commodities %}
+                    <option value="{{ c }}" {% if c == selected_commodity %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="district" class="form-select">
+                    <option value="All">ಎಲ್ಲಾ ಜಿಲ್ಲೆಗಳು / All Mandis</option>
+                    {% for d in market_data.available_districts %}
+                    <option value="{{ d }}" {% if d == selected_district %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-km-primary w-100">
+                    <i class="fa-solid fa-filter me-1"></i>Filter
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- MARKET TABLE & CHART ROW -->
+    <div class="row g-4">
+        <!-- Mandi Rates Table -->
+        <div class="col-lg-8">
+            <div class="km-card">
+                <div class="km-card-header d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fa-solid fa-table-list text-success me-2"></i>ಕರ್ನಾಟಕ APMC ದರ ಪಟ್ಟಿ / Live APMC Rates
+                    </h5>
+                    <span class="badge bg-light text-muted border small">{{ market_data.total_records }} Records</span>
+                </div>
+                <div class="km-card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ಬೆಳೆ / Commodity</th>
+                                    <th>ಮಾರುಕಟ್ಟೆ / Mandi</th>
+                                    <th>ಕನಿಷ್ಠ / Min</th>
+                                    <th>ಗರಿಷ್ಠ / Max</th>
+                                    <th>ಮಾದರಿ ದರ / Modal</th>
+                                    <th>ಬದಲಾವಣೆ / Trend</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in market_data['items'] %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ item.commodity }}</div>
+                                        <div class="small text-muted">{{ item.variety }} • ಆವಕ: {{ item.arrival_quintals }} Qtl</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">{{ item.mandi }}</div>
+                                        <div class="small text-muted">{{ item.district }}</div>
+                                    </td>
+                                    <td class="text-muted">₹{{ item.min_price }}</td>
+                                    <td class="text-muted">₹{{ item.max_price }}</td>
+                                    <td>
+                                        <span class="fs-6 fw-bold text-success">₹{{ item.modal_price }}</span>
+                                        <div class="text-muted" style="font-size: 0.7rem;">per Quintal</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if item.trend == 'up' %}bg-success-subtle text-success border border-success-subtle{% elif item.trend == 'down' %}bg-danger-subtle text-danger border border-danger-subtle{% else %}bg-secondary-subtle text-secondary border border-secondary-subtle{% endif %}">
+                                            {% if item.trend == 'up' %}<i class="fa-solid fa-arrow-up me-1"></i>{% elif item.trend == 'down' %}<i class="fa-solid fa-arrow-down me-1"></i>{% else %}<i class="fa-solid fa-minus me-1"></i>{% endif %}
+                                            {{ item.change_pct }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">
+                                        ಯಾವುದೇ ದಾಖಲೆ ಕಂಡುಬಂದಿಲ್ಲ. No mandi price records found for this query.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7-Day Trend Chart -->
+        <div class="col-lg-4">
+            <div class="km-card h-100 p-4">
+                <h5 class="fw-bold text-success mb-2">
+                    <i class="fa-solid fa-chart-line me-2"></i>7 ದಿನಗಳ ದರ ಪ್ರವೃತ್ತಿ / 7-Day Trend
+                </h5>
+                <p class="small text-muted mb-3">Historical modal prices for Ragi in Yeshwanthpur APMC</p>
+
+                <div style="height: 260px;">
+                    <canvas id="marketTrendCanvas"></canvas>
+                </div>
+
+                <div class="mt-4 p-3 bg-light rounded-3 small">
+                    <strong class="text-success"><i class="fa-solid fa-lightbulb me-1"></i>ಮಾರುಕಟ್ಟೆ ಒಳನೋಟ / Market Insight:</strong>
+                    <p class="mb-0 text-muted mt-1">
+                        High consumer demand for Finger Millet (Ragi) has maintained prices consistently above the Government MSP (₹4,290/Qtl). Good selling window for stored produce.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'];
+    const ragiPrices = [4050, 4100, 4120, 4150, 4180, 4190, 4200];
+    renderMarketTrendChart('marketTrendCanvas', days, ragiPrices, 'Ragi (Yeshwanthpur APMC)');
+});
+</script>
+{% endblock %}

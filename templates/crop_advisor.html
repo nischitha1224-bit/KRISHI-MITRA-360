@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+
+{% block title %}AI ಬೆಳೆ ಸಲಹೆಗಾರ / AI Crop Advisor - KRISHI MITRA 360°{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <!-- Header Banner -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-success mb-1">
+                <i class="fa-solid fa-seedling me-2"></i>AI ಬೆಳೆ ಸಲಹೆಗಾರ / AI Crop Advisor
+            </h3>
+            <p class="text-muted mb-0">Multi-parameter agronomic engine calibrated for Karnataka Agro-Climatic Zones & Soil Profiles</p>
+        </div>
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-bold">
+            <i class="fa-solid fa-microchip me-1"></i> ICAR & UASB Calibrated
+        </span>
+    </div>
+
+    <div class="row g-4">
+        <!-- INPUT FORM -->
+        <div class="col-lg-5">
+            <div class="km-card">
+                <div class="km-card-header">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fa-solid fa-sliders text-success me-2"></i>ನಿಮ್ಮ ಕ್ಷೇತ್ರದ ವಿವರಗಳು / Soil & Farm Parameters
+                    </h5>
+                </div>
+                <div class="km-card-body">
+                    <form method="POST" action="{{ url_for('crop_advisor') }}">
+                        <!-- Location / District -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">ಜಿಲ್ಲೆ / Karnataka District *</label>
+                            <select name="location" class="form-select" required>
+                                {% for d in karnataka_districts %}
+                                <option value="{{ d }}" {% if d == input_data.location %}selected{% endif %}>{{ d }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Soil Type -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">ಮಣ್ಣಿನ ವಿಧ / Soil Texture *</label>
+                            <select name="soil_type" class="form-select" required>
+                                <option value="Red Loamy" {% if input_data.soil_type == 'Red Loamy' %}selected{% endif %}>ಕೆಂಪು ಗೋಡು ಮಣ್ಣು (Red Loamy Soil)</option>
+                                <option value="Black Clayey" {% if input_data.soil_type == 'Black Clayey' %}selected{% endif %}>ಕಪ್ಪು ಎರೆಮಣ್ಣು (Black Clayey Soil)</option>
+                                <option value="Sandy Loam" {% if input_data.soil_type == 'Sandy Loam' %}selected{% endif %}>ಮರಳು ಮಿಶ್ರಿತ ಗೋಡು (Sandy Loam)</option>
+                                <option value="Laterite" {% if input_data.soil_type == 'Laterite' %}selected{% endif %}>ಲ್ಯಾಟರೈಟ್ / ಮುರಕಲ್ಲು ಮಣ್ಣು (Laterite Soil)</option>
+                                <option value="Alluvial" {% if input_data.soil_type == 'Alluvial' %}selected{% endif %}>ಮೆಕ್ಕಲು ಮಣ್ಣು (Alluvial Soil)</option>
+                            </select>
+                        </div>
+
+                        <!-- Soil pH with Live Value Display -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label class="form-label fw-semibold mb-0">ಮಣ್ಣಿನ ಪಿಎಚ್ / Soil pH *</label>
+                                <span class="badge bg-success fw-bold" id="phDisplay">{{ input_data.soil_ph }}</span>
+                            </div>
+                            <input type="range" class="form-range mt-2" name="soil_ph" id="phRange" min="4.5" max="8.5" step="0.1" value="{{ input_data.soil_ph }}" oninput="document.getElementById('phDisplay').textContent = this.value">
+                            <div class="d-flex justify-content-between text-muted" style="font-size: 0.72rem;">
+                                <span>ಆಮ್ಲೀಯ (Acidic 4.5)</span>
+                                <span>ತಟಸ್ಥ (Neutral 7.0)</span>
+                                <span>ಕ್ಷಾರೀಯ (Alkaline 8.5)</span>
+                            </div>
+                        </div>
+
+                        <!-- NPK Nutrients (Optional/Advanced) -->
+                        <div class="mb-3 p-3 bg-light rounded-3 border">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label fw-semibold mb-0 small text-uppercase">ಪೋಷಕಾಂಶಗಳು / NPK Values (kg/ha)</label>
+                                <span class="badge bg-secondary-subtle text-secondary small">Soil Health Card</span>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <label class="form-label small text-muted mb-1">ಸಾರಜನಕ (N)</label>
+                                    <input type="number" name="n_val" class="form-control form-control-sm" placeholder="65" value="{{ input_data.n_val }}">
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label small text-muted mb-1">ರಂಜಕ (P)</label>
+                                    <input type="number" name="p_val" class="form-control form-control-sm" placeholder="35" value="{{ input_data.p_val }}">
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label small text-muted mb-1">ಪೊಟ್ಯಾಷ್ (K)</label>
+                                    <input type="number" name="k_val" class="form-control form-control-sm" placeholder="40" value="{{ input_data.k_val }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Land Size & Season -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">ವಿಸ್ತೀರ್ಣ / Land Size (Acres) *</label>
+                                <input type="number" step="0.25" min="0.25" name="land_size" class="form-control" value="{{ input_data.land_size }}" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">ಹಂಗಾಮು / Season *</label>
+                                <select name="season" class="form-select" required>
+                                    <option value="Kharif" {% if input_data.season == 'Kharif' %}selected{% endif %}>ಮುಂಗಾರು (Kharif)</option>
+                                    <option value="Rabi" {% if input_data.season == 'Rabi' %}selected{% endif %}>ಹಿಂಗಾರು (Rabi)</option>
+                                    <option value="Summer" {% if input_data.season == 'Summer' %}selected{% endif %}>ಬೇಸಿಗೆ (Summer)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Water Availability -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">ನೀರಿನ ಲಭ್ಯತೆ / Water Availability *</label>
+                            <select name="water_availability" class="form-select" required>
+                                <option value="Rainfed" {% if input_data.water_availability == 'Rainfed' %}selected{% endif %}>ಮಳೆ ಆಶ್ರಿತ (Rainfed)</option>
+                                <option value="Low" {% if input_data.water_availability == 'Low' %}selected{% endif %}>ಕಡಿಮೆ (Low - Deficit Borewell)</option>
+                                <option value="Moderate" {% if input_data.water_availability == 'Moderate' %}selected{% endif %}>ಸಾಧಾರಣ (Moderate - Borewell/Sprinkler)</option>
+                                <option value="High" {% if input_data.water_availability == 'High' %}selected{% endif %}>ಉತ್ತಮ (High - Canal / Perennial River)</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-km-primary btn-lg w-100 py-3 shadow">
+                            <i class="fa-solid fa-wand-magic-sparkles me-2"></i>ಶಿಫಾರಸು ಪಡೆಯಿರಿ / Get AI Recommendations
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECOMMENDATIONS DISPLAY -->
+        <div class="col-lg-7">
+            {% if recommendations %}
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="fw-bold mb-0 text-success">
+                    <i class="fa-solid fa-list-check me-2"></i>ಶಿಫಾರಸು ಮಾಡಿದ ಬೆಳೆಗಳ ಪಟ್ಟಿ / Ranked Crops
+                </h5>
+                <span class="badge bg-success">{{ recommendations|length }} Crops Analyzed</span>
+            </div>
+
+            <div class="vstack gap-3">
+                {% for crop in recommendations %}
+                <div class="km-card border-0 shadow-sm overflow-hidden">
+                    <div class="p-3 p-md-4">
+                        <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-4 bg-success-subtle text-success p-3 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px;">
+                                    <i class="fa-solid {{ crop.icon }} fa-2x"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold text-dark mb-1">{{ crop.name }}</h5>
+                                    <span class="badge bg-light text-dark border">{{ crop.category }}</span>
+                                    <span class="badge bg-success-subtle text-success ms-1"><i class="fa-solid fa-clock me-1"></i>{{ crop.duration }}</span>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fs-4 fw-bold {% if crop.match_percentage >= 85 %}text-success{% elif crop.match_percentage >= 70 %}text-warning{% else %}text-secondary{% endif %}">
+                                    {{ crop.match_percentage }}%
+                                </div>
+                                <div class="small text-muted">Suitability Match</div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar {% if crop.match_percentage >= 85 %}bg-success{% elif crop.match_percentage >= 70 %}bg-warning{% else %}bg-secondary{% endif %}" role="progressbar" style="width: {{ crop.match_percentage }}%;"></div>
+                        </div>
+
+                        <!-- Yield and Profit Grid -->
+                        <div class="row g-2 text-center small mb-3">
+                            <div class="col-6 p-2 bg-light rounded-3">
+                                <div class="text-muted">ನಿರೀಕ್ಷಿತ ಇಳುವರಿ / Yield</div>
+                                <div class="fw-bold text-dark">{{ crop.yield_per_acre }}</div>
+                                <div class="text-success" style="font-size: 0.72rem;">{{ crop.estimated_total_yield }}</div>
+                            </div>
+                            <div class="col-6 p-2 bg-light rounded-3">
+                                <div class="text-muted">ಮಾರುಕಟ್ಟೆ ಬೇಡಿಕೆ / Demand</div>
+                                <div class="fw-bold text-dark">{{ crop.market_demand }}</div>
+                            </div>
+                        </div>
+
+                        <!-- Agronomic Rationale -->
+                        <div class="mb-3">
+                            <div class="fw-bold small text-muted mb-1">ಏಕೆ ಸೂಕ್ತ? / Agronomic Match Rationale:</div>
+                            <ul class="list-unstyled mb-0 small">
+                                {% for r in crop.reasons %}
+                                <li class="text-dark mb-1"><i class="fa-solid fa-circle-check text-success me-2"></i>{{ r }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <!-- Cultivation Advisory -->
+                        <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle small">
+                            <strong class="text-success"><i class="fa-solid fa-lightbulb me-1"></i>ಕೃಷಿ ಮಾರ್ಗದರ್ಶನ / Cultivation Guidance:</strong>
+                            <p class="mb-0 text-dark mt-1">{{ crop.advisory }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% else %}
+            <!-- Initial State Prompt -->
+            <div class="card border-0 rounded-4 p-5 text-center bg-white shadow-sm h-100 d-flex flex-column justify-content-center align-items-center">
+                <div class="km-stat-icon green mb-3" style="width: 72px; height: 72px; font-size: 2.2rem;">
+                    <i class="fa-solid fa-seedling"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-2">ಬೆಳೆ ಶಿಫಾರಸು ಪಡೆಯಲು ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ</h4>
+                <p class="text-muted max-w-sm mb-4" style="max-width: 440px;">
+                    Enter your Karnataka district, soil texture, pH, and water availability in the form to generate ranked crop recommendations.
+                </p>
+                <div class="d-flex gap-2">
+                    <span class="badge bg-light text-dark border p-2"><i class="fa-solid fa-check text-success me-1"></i> Mandya Sugarcane & Ragi</span>
+                    <span class="badge bg-light text-dark border p-2"><i class="fa-solid fa-check text-success me-1"></i> Hassan Potato & Coffee</span>
+                    <span class="badge bg-light text-dark border p-2"><i class="fa-solid fa-check text-success me-1"></i> Belagavi Cotton</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}ಆದಾಯ ಮತ್ತು ವೆಚ್ಚ ಟ್ರ್ಯಾಕರ್ / Farm Expense Tracker - KRISHI MITRA 360°{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-success mb-1">
+                <i class="fa-solid fa-wallet me-2"></i>ಕೃಷಿ ಆದಾಯ ಮತ್ತು ವೆಚ್ಚ ನಿರ್ವಹಣೆ / Farm Expense Tracker
+            </h3>
+            <p class="text-muted mb-0">Track Input Costs, Labor Wages, Crop Sales Revenue & Net Agricultural Profit/Loss</p>
+        </div>
+        <button class="btn btn-km-primary" data-bs-toggle="modal" data-bs-target="#addTransactionModal">
+            <i class="fa-solid fa-plus me-2"></i>ವಹಿವಾಟು ದಾಖಲಿಸಿ / Record Transaction
+        </button>
+    </div>
+
+    <!-- FINANCIAL SUMMARY METRIC CARDS -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="km-stat-card">
+                <div class="km-stat-icon green">
+                    <i class="fa-solid fa-arrow-down-left"></i>
+                </div>
+                <div>
+                    <div class="km-stat-label">ಒಟ್ಟು ಆದಾಯ / Total Income</div>
+                    <div class="km-stat-val text-success">₹{{ "{:,.0f}".format(total_income) }}</div>
+                    <div class="small text-muted">Crop & Milk sales revenue</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="km-stat-card">
+                <div class="km-stat-icon orange">
+                    <i class="fa-solid fa-arrow-up-right"></i>
+                </div>
+                <div>
+                    <div class="km-stat-label">ಒಟ್ಟು ವೆಚ್ಚ / Total Expenses</div>
+                    <div class="km-stat-val text-danger">₹{{ "{:,.0f}".format(total_expense) }}</div>
+                    <div class="small text-muted">Seeds, Fertilizer & Labor</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="km-stat-card">
+                <div class="km-stat-icon blue">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                </div>
+                <div>
+                    <div class="km-stat-label">ನಿವ್ವಳ ಲಾಭ / Net Farm Profit</div>
+                    <div class="km-stat-val {% if net_profit >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        ₹{{ "{:,.0f}".format(net_profit) }}
+                    </div>
+                    <div class="small text-muted">Estimated P&L balance</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHARTS & LEDGER ROW -->
+    <div class="row g-4">
+        <!-- LEDGER TRANSACTIONS TABLE -->
+        <div class="col-lg-8">
+            <div class="km-card">
+                <div class="km-card-header d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fa-solid fa-list-ol text-success me-2"></i>ವಹಿವಾಟು ಖಾತೆ / Transaction History
+                    </h5>
+                    <span class="badge bg-light text-dark border">{{ transactions|length }} Records</span>
+                </div>
+                <div class="km-card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light small">
+                                <tr>
+                                    <th>ದಿನಾಂಕ / Date</th>
+                                    <th>ವರ್ಗ / Category</th>
+                                    <th>ವಿವರಣೆ / Activity</th>
+                                    <th class="text-end">ಮೊತ್ತ / Amount</th>
+                                    <th class="text-end">ಕ್ರಿಯೆ / Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in transactions %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold small">{{ t.date.strftime('%d %b %Y') }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if t.transaction_type == 'Income' %}bg-success-subtle text-success border border-success-subtle{% else %}bg-danger-subtle text-danger border border-danger-subtle{% endif %}">
+                                            {{ t.transaction_type }}
+                                        </span>
+                                        <div class="small text-muted mt-1">{{ t.category }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-dark small">{{ t.crop_or_activity }}</div>
+                                        {% if t.notes %}
+                                        <div class="text-muted" style="font-size: 0.72rem;">{{ t.notes }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="fw-bold {% if t.transaction_type == 'Income' %}text-success{% else %}text-danger{% endif %}">
+                                            {% if t.transaction_type == 'Income' %}+{% else %}-{% endif %}₹{{ "{:,.0f}".format(t.amount) }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <form method="POST" action="{{ url_for('delete_expense', exp_id=t.id) }}" onsubmit="return confirm('Delete this record?')">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger border-0 p-1">
+                                                <i class="fa-regular fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted small">
+                                        ಯಾವುದೇ ವಹಿವಾಟುಗಳು ದಾಖಲಾಗಿಲ್ಲ. No transactions recorded yet.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXPENSE DONUT CHART -->
+        <div class="col-lg-4">
+            <div class="km-card h-100 p-4">
+                <h5 class="fw-bold text-success mb-2">
+                    <i class="fa-solid fa-chart-pie me-2"></i>ವೆಚ್ಚದ ಹಂಚಿಕೆ / Expense Breakdown
+                </h5>
+                <p class="small text-muted mb-3">Cost distribution across agricultural inputs</p>
+
+                <div style="height: 250px;">
+                    <canvas id="expenseDonutCanvas"></canvas>
+                </div>
+
+                <div class="mt-4 p-3 bg-light rounded-3 small">
+                    <strong class="text-success"><i class="fa-solid fa-lightbulb me-1"></i>ವೆಚ್ಚ ನಿಯಂತ್ರಣ ಸಲಹೆ / Cost Optimization:</strong>
+                    <p class="text-muted mb-0 mt-1">
+                        Utilizing organic bio-fertilizers and community machinery sharing through Custom Hiring Centres (CHC) reduces total crop cultivation expenditure by up to 25%.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ADD TRANSACTION MODAL -->
+<div class="modal fade" id="addTransactionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title fw-bold text-success">
+                    <i class="fa-solid fa-money-bill-wave me-2"></i>ವಹಿವಾಟು ದಾಖಲಿಸಿ / Record Transaction
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('expense_tracker') }}">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">ವಹಿವಾಟಿನ ವಿಧ / Type *</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="transaction_type" id="typeExp" value="Expense" checked onchange="toggleCategories(this.value)">
+                                <label class="form-check-label fw-bold text-danger" for="typeExp">ವೆಚ್ಚ (Expense / ಖರ್ಚು)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="transaction_type" id="typeInc" value="Income" onchange="toggleCategories(this.value)">
+                                <label class="form-check-label fw-bold text-success" for="typeInc">ಆದಾಯ (Income / ಬರೋವರಿ)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">ವರ್ಗ / Category *</label>
+                        <select name="category" id="transactionCategory" class="form-select" required>
+                            <option value="Seeds">ಬೀಜಗಳು (Seeds)</option>
+                            <option value="Fertilizer">ರಸಗೊಬ್ಬರ (Fertilizer)</option>
+                            <option value="Pesticides">ಕೀಟನಾಶಕ (Pesticides)</option>
+                            <option value="Labour">ಕೂಲಿ ಆಳುಗಳು (Labour)</option>
+                            <option value="Machinery Rental">ಟ್ರಾಕ್ಟರ್ ಬಾಡಿಗೆ (Machinery Rental)</option>
+                            <option value="Irrigation">ನೀರಾವರಿ ವಿದ್ಯುತ್ (Irrigation)</option>
+                            <option value="Crop Sale">ಬೆಳೆ ಮಾರಾಟ (Crop Sale)</option>
+                            <option value="Milk Sale">ಹಾಲು ಮಾರಾಟ (Milk Sale)</option>
+                            <option value="Subsidy">ಸರ್ಕಾರಿ ಸಬ್ಸಿಡಿ (Subsidy)</option>
+                            <option value="Other">ಇತರ (Other)</option>
+                        </select>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">ಮೊತ್ತ / Amount (₹) *</label>
+                            <input type="number" step="1" min="1" name="amount" class="form-control" placeholder="e.g. 4500" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">ದಿನಾಂಕ / Date *</label>
+                            <input type="date" name="date" class="form-control" required value="{{ now.strftime('%Y-%m-%d') }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">ಬೆಳೆ ಅಥವಾ ಚಟುವಟಿಕೆ / Crop or Activity</label>
+                        <input type="text" name="crop_or_activity" class="form-control" placeholder="e.g. Ragi DAP purchase / Tractor rotavator" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">ಟಿಪ್ಪಣಿಗಳು / Notes</label>
+                        <textarea name="notes" class="form-control" rows="2" placeholder="PACS receipt number, dealer name..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-km-primary px-4">Record Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const categories = {{ categories.keys()|list|tojson }};
+    const amounts = {{ categories.values()|list|tojson }};
+
+    if (categories.length > 0) {
+        renderExpenseDonutChart('expenseDonutCanvas', categories, amounts);
+    } else {
+        // Fallback demo categories
+        renderExpenseDonutChart('expenseDonutCanvas', ['Fertilizer', 'Labour', 'Machinery', 'Seeds'], [4800, 6500, 3200, 1450]);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}ಜಾನುವಾರು ನಿರ್ವಹಣೆ / Livestock Management - KRISHI MITRA 360°{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-success mb-1">
+                <i class="fa-solid fa-cow me-2"></i>ಜಾನುವಾರು ನಿರ್ವಹಣೆ / Livestock Management
+            </h3>
+            <p class="text-muted mb-0">Animal Profiles, Milk Yield Analytics, Bi-Annual Vaccination Schedules & Dairy Nutrition</p>
+        </div>
+        <button class="btn btn-km-primary" data-bs-toggle="modal" data-bs-target="#addAnimalModal">
+            <i class="fa-solid fa-plus me-2"></i>ಜಾನುವಾರು ಸೇರಿಸಿ / Add Animal
+        </button>
+    </div>
+
+    <!-- SUMMARY METRICS -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="km-stat-card">
+                <div class="km-stat-icon orange"><i class="fa-solid fa-cow"></i></div>
+                <div>
+                    <div class="km-stat-label">ಒಟ್ಟು ಜಾನುವಾರು / Total Animals</div>
+                    <div class="km-stat-val">{{ animals|length }}</div>
+                    <div class="small text-muted">Cattle & Buffaloes</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="km-stat-card">
+                <div class="km-stat-icon green"><i class="fa-solid fa-bucket"></i></div>
+                <div>
+                    <div class="km-stat-label">ದೈನಂದಿನ ಹಾಲು / Daily Milk</div>
+                    <div class="km-stat-val">{{ total_daily_milk }} L</div>
+                    <div class="small text-muted">KMF Nandini Payout: ₹{{ (total_daily_milk * 34)|round(0) }}/day</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="km-stat-card">
+                <div class="km-stat-icon blue"><i class="fa-solid fa-syringe"></i></div>
+                <div>
+                    <div class="km-stat-label">ಲಸಿಕೆ ಸ್ಥಿತಿ / Vaccination</div>
+                    <div class="km-stat-val text-success">Up to Date</div>
+                    <div class="small text-muted">FMD & Brucellosis Monitored</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANIMAL CARDS GRID -->
+    <div class="row g-4 mb-4">
+        {% for a in animals %}
+        <div class="col-lg-6">
+            <div class="km-card h-100 p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3 border-bottom pb-2">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle bg-warning-subtle text-dark p-3 fs-3">
+                            {% if a.animal_type == 'Cattle' %}<i class="fa-solid fa-cow"></i>
+                            {% elif a.animal_type == 'Buffalo' %}<i class="fa-solid fa-hippo"></i>
+                            {% elif a.animal_type == 'Goat' or a.animal_type == 'Sheep' %}<i class="fa-solid fa-paw"></i>
+                            {% else %}<i class="fa-solid fa-feather"></i>{% endif %}
+                        </div>
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">ಟ್ಯಾಗ್: {{ a.tag_id }}</h5>
+                            <span class="badge bg-light text-dark border">{{ a.breed }}</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">{{ a.health_status }}</span>
+                        </div>
+                    </div>
+                    <span class="badge bg-secondary-subtle text-secondary">{{ a.animal_type }}</span>
+                </div>
+
+                <div class="row g-2 text-center small mb-3">
+                    <div class="col-4 p-2 bg-light rounded-3">
+                        <div class="text-muted">ವಯಸ್ಸು / Age</div>
+                        <div class="fw-bold text-dark">{{ (a.age_months / 12)|round(1) }} Years</div>
+                    </div>
+                    <div class="col-4 p-2 bg-light rounded-3">
+                        <div class="text-muted">ಹಾಲು / Daily Milk</div>
+                        <div class="fw-bold text-success">{{ a.daily_milk_litres }} Litres</div>
+                    </div>
+                    <div class="col-4 p-2 bg-light rounded-3">
+                        <div class="text-muted">ಮುಂದಿನ ಲಸಿಕೆ / Next Vax</div>
+                        <div class="fw-bold text-primary">{{ a.next_vaccination_date.strftime('%d %b %Y') if a.next_vaccination_date else 'Scheduled' }}</div>
+                    </div>
+                </div>
+
+                {% if a.notes %}
+                <p class="small text-muted bg-light p-2 rounded-2 mb-0">
+                    <i class="fa-solid fa-circle-info text-success me-1"></i>{{ a.notes }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5 bg-white rounded-4 border">
+            <i class="fa-solid fa-cow fa-3x text-muted mb-2"></i>
+            <h5 class="fw-bold text-dark">ಯಾವುದೇ ಜಾನುವಾರು ನೋಂದಣಿಯಾಗಿಲ್ಲ</h5>
+            <p class="text-muted small">Add your cattle, buffalo, or sheep to track vaccination and milk records.</p>
+            <button class="btn btn-sm btn-km-primary" data-bs-toggle="modal" data-bs-target="#addAnimalModal">Add First Animal</button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- DAIRY NUTRITION & CARE GUIDE -->
+    <div class="km-card">
+        <div class="km-card-header">
+            <h5 class="fw-bold mb-0">
+                <i class="fa-solid fa-shield-cat text-success me-2"></i>ವೈಜ್ಞಾನಿಕ ಪಶುಪಾಲನಾ ಮಾರ್ಗದರ್ಶಿ / Scientific Animal Husbandry Guide
+            </h5>
+        </div>
+        <div class="km-card-body">
+            <div class="row g-3 small">
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded-3 h-100 border">
+                        <strong class="text-success"><i class="fa-solid fa-wheat-awn me-1"></i>ಸಮತೋಲಿತ ಪೌಷ್ಟಿಕ ಮೇವು:</strong>
+                        <p class="text-muted mt-1 mb-0">
+                            ಪ್ರತಿದಿನ 20-25 ಕೆಜಿ ಹಸಿರು ಮೇವು (CO-4 / Super Napier), 5 ಕೆಜಿ ಒಣ ಮೇವು ಮತ್ತು ಪ್ರತಿ 2.5 ಲೀಟರ್ ಹಾಲಿಗೆ 1 ಕೆಜಿ ಸಮತೋಲಿತ ಪಶು ಆಹಾರ ನೀಡಿ.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded-3 h-100 border">
+                        <strong class="text-primary"><i class="fa-solid fa-syringe me-1"></i>ಕಡ್ಡಾಯ ಲಸಿಕಾ ವೇಳಾಪಟ್ಟಿ:</strong>
+                        <p class="text-muted mt-1 mb-0">
+                            ಕಾಲುಬಾಯಿ ರೋಗ (FMD) ಲಸಿಕೆಯನ್ನು ವರ್ಷಕ್ಕೆ 2 ಬಾರಿ (ಸೆಪ್ಟೆಂಬರ್ ಮತ್ತು ಮಾರ್ಚ್‌ನಲ್ಲಿ) ತಪ್ಪದೇ ಕೊಡಿಸಿ. 3 ತಿಂಗಳಿಗೊಮ್ಮೆ ಜಂತುಹುಳು ನಿವಾರಣೆ (Deworming) ಮಾತ್ರೆ ಕುಡಿಸಿ.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded-3 h-100 border">
+                        <strong class="text-warning"><i class="fa-solid fa-bowl-food me-1"></i>ಖನಿಜ ಮಿಶ್ರಣ (Mineral Mixture):</strong>
+                        <p class="text-muted mt-1 mb-0">
+                            ದಿನಕ್ಕೆ 50 ಗ್ರಾಂ ಖನಿಜ ಮಿಶ್ರಣವನ್ನು ಮೇವಿನಲ್ಲಿ ಬೆರೆಸಿ ತಿನ್ನಿಸುವುದರಿಂದ ಹಾಲಿನಲ್ಲಿ ಕೊಬ್ಬಿನಾಂಶ (Fat %) ಹೆಚ್ಚುತ್ತದೆ ಮತ್ತು ಗರ್ಭಧಾರಣೆ ಶಕ್ತಿ ಸುಧಾರಿಸುತ್ತದೆ.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ADD ANIMAL MODAL -->
+<div class="modal fade" id="addAnimalModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title fw-bold text-success">
+                    <i class="fa-solid fa-cow me-2"></i>ಹೊಸ ಜಾನುವಾರು ಸೇರಿಸಿ / Add Livestock
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('livestock') }}">
+                <div class="modal-body p-4">
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">ಟ್ಯಾಗ್ ಸಂಖ್ಯೆ / Tag ID *</label>
+                            <input type="text" name="tag_id" class="form-control" placeholder="e.g. KA-11-MND-403" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">ಪ್ರಾಣಿಯ ವಿಧ / Type *</label>
+                            <select name="animal_type" class="form-select" required>
+                                <option value="Cattle" selected>ಹಸು (Cattle)</option>
+                                <option value="Buffalo">ಎಮ್ಮೆ (Buffalo)</option>
+                                <option value="Goat">ಮೇಕೆ (Goat)</option>
+                                <option value="Sheep">ಕುರಿ (Sheep)</option>
+                                <option value="Poultry">ಕೋಳಿ (Poultry)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">ತಳಿ / Breed *</label>
+                            <input type="text" name="breed" class="form-control" placeholder="e.g. Hallikar / HF / Murrah" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">ವಯಸ್ಸು (ತಿಂಗಳು) / Age (Months)</label>
+                            <input type="number" name="age_months" class="form-control" value="36" min="1" max="240">
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">ದೈನಂದಿನ ಹಾಲು (ಲೀಟರ್) / Milk (L)</label>
+                            <input type="number" step="0.5" name="daily_milk_litres" class="form-control" value="6.0">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">ಆರೋಗ್ಯ ಸ್ಥಿತಿ / Health</label>
+                            <select name="health_status" class="form-select">
+                                <option value="Healthy" selected>ಆರೋಗ್ಯಕರ (Healthy)</option>
+                                <option value="Needs Attention">ಗಮನ ಬೇಕು (Attention)</option>
+                                <option value="Under Treatment">ಚಿಕಿತ್ಸೆಯಲ್ಲಿದೆ (Treatment)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">ಕಳೆದ ಲಸಿಕೆ ದಿನಾಂಕ / Last Vaccination Date</label>
+                        <input type="date" name="last_vaccination_date" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">ಟಿಪ್ಪಣಿಗಳು / Notes</label>
+                        <textarea name="notes" class="form-control" rows="2" placeholder="Feed preferences, lactation cycle, etc."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-km-primary px-4">Save Animal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

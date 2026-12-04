@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+
+{% block title %}AI ಬೆಳೆ ರೋಗ ಸ್ಕ್ಯಾನರ್ / AI Disease Scanner - KRISHI MITRA 360°{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <!-- Header Banner -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-success mb-1">
+                <i class="fa-solid fa-camera-retro me-2"></i>AI ಬೆಳೆ ರೋಗ ಸ್ಕ್ಯಾನರ್ / AI Disease Scanner
+            </h3>
+            <p class="text-muted mb-0">Instant plant pathology computer vision screening for Karnataka field & horticultural crops</p>
+        </div>
+        <span class="badge bg-warning-subtle text-dark border border-warning px-3 py-2 rounded-pill fw-bold">
+            <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i> Screening Aid • Expert Verified
+        </span>
+    </div>
+
+    <div class="row g-4">
+        <!-- UPLOAD SECTION -->
+        <div class="col-lg-5">
+            <div class="km-card mb-4">
+                <div class="km-card-header">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fa-solid fa-upload text-success me-2"></i>ಎಲೆಯ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ / Upload Leaf Image
+                    </h5>
+                </div>
+                <div class="km-card-body">
+                    <form method="POST" action="{{ url_for('disease_scanner') }}" enctype="multipart/form-data">
+                        <!-- Crop Type Selector -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">ಬೆಳೆಯ ಹೆಸರು / Crop Type *</label>
+                            <select name="crop_name" class="form-select" required>
+                                <option value="Tomato" selected>ಟೊಮೇಟೊ (Tomato)</option>
+                                <option value="Paddy / Rice">ಭತ್ತ (Paddy / Rice)</option>
+                                <option value="Potato">ಆಲೂಗಡ್ಡೆ (Potato)</option>
+                                <option value="Cotton">ಹತ್ತಿ (Cotton)</option>
+                                <option value="Maize">ಮೆಕ್ಕೆಜೋಳ (Maize / Corn)</option>
+                                <option value="General Crop">ಇತರ ಬೆಳೆ (General Crop)</option>
+                            </select>
+                        </div>
+
+                        <!-- Image File Input with Live Preview -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">ಎಲೆಯ ಸ್ಪಷ್ಟ ಛಾಯಾಚಿತ್ರ / Clear Leaf Photo *</label>
+                            <div class="border-2 border-dashed rounded-4 p-4 text-center bg-light" style="border: 2px dashed #4caf50;">
+                                <div id="previewContainer" class="d-none mb-3">
+                                    <img id="imagePreview" src="#" alt="Leaf Preview" class="img-fluid rounded-3 shadow-sm" style="max-height: 220px; object-fit: contain;">
+                                </div>
+                                <div id="uploadPrompt">
+                                    <i class="fa-solid fa-cloud-arrow-up fa-3x text-success mb-2"></i>
+                                    <h6 class="fw-bold mb-1">Click to browse or take photo</h6>
+                                    <div class="small text-muted mb-2">Supports JPG, PNG, WEBP (Max 16MB)</div>
+                                </div>
+                                <input type="file" name="leaf_image" id="leafImageInput" class="form-control" accept="image/*" required onchange="previewImage(this)">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-km-primary btn-lg w-100 py-3 shadow">
+                            <i class="fa-solid fa-magnifying-glass-chart me-2"></i>ರೋಗ ವಿಶ್ಲೇಷಿಸಿ / Scan & Analyze Disease
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Helpful Photo Tips -->
+            <div class="km-card">
+                <div class="km-card-body">
+                    <h6 class="fw-bold text-success mb-2"><i class="fa-solid fa-lightbulb me-1"></i> ನಿಖರ ಪರೀಕ್ಷೆಗೆ ಸಲಹೆಗಳು / Tips for Accuracy:</h6>
+                    <ul class="small text-muted mb-0 ps-3">
+                        <li class="mb-1">Take close-up shot focused on affected leaf spots or lesions.</li>
+                        <li class="mb-1">Ensure good daylight; avoid dark shadows or camera flash glare.</li>
+                        <li>Keep the leaf flat against a neutral background.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCAN RESULTS DISPLAY -->
+        <div class="col-lg-7">
+            {% if scan_result and scan_result.success %}
+            <div class="km-card border-0 shadow-sm overflow-hidden mb-4">
+                <div class="km-card-header bg-success-subtle border-0 py-3">
+                    <div class="d-flex align-items-center justify-content-between w-100">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-square-poll-vertical fa-lg text-success"></i>
+                            <h5 class="fw-bold text-success mb-0">ರೋಗ ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶ / Screening Result</h5>
+                        </div>
+                        <span class="badge {% if scan_result.severity == 'Severe' %}bg-danger{% elif scan_result.severity == 'Moderate' %}bg-warning text-dark{% elif scan_result.severity == 'Healthy' %}bg-success{% else %}bg-info text-dark{% endif %} px-3 py-2 fs-6">
+                            {{ scan_result.severity }} Infection
+                        </span>
+                    </div>
+                </div>
+
+                <div class="km-card-body p-4">
+                    <!-- Disease Title & Confidence Score -->
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 border-bottom pb-3 mb-3">
+                        <div>
+                            <h4 class="fw-bold text-dark mb-1">{{ scan_result.detected_disease }}</h4>
+                            <div class="text-muted small fst-italic">Pathogen: {{ scan_result.scientific_name }}</div>
+                            <div class="badge bg-light text-dark border mt-1">Crop: {{ scan_result.crop }}</div>
+                        </div>
+                        <div class="text-sm-end">
+                            <div class="display-6 fw-bold text-success">{{ scan_result.confidence_score }}%</div>
+                            <div class="small text-muted">AI Confidence Score</div>
+                        </div>
+                    </div>
+
+                    <!-- Pixel-Level Colorimetry Breakdown -->
+                    {% if scan_result.metrics %}
+                    <div class="mb-3 p-3 bg-light rounded-3">
+                        <div class="fw-bold small text-muted text-uppercase mb-2">ದೃಶ್ಯ ವಿಶ್ಲೇಷಣೆ ಮಾಪನಗಳು / Computer Vision Metrics:</div>
+                        <div class="row g-2 text-center small">
+                            <div class="col-4">
+                                <div class="text-muted">ಆರೋಗ್ಯಕರ ಹಸಿರು / Green</div>
+                                <div class="fw-bold text-success">{{ scan_result.metrics.healthy_green_pct }}%</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-muted">ಹಳದಿ ಕಲೆ / Chlorosis</div>
+                                <div class="fw-bold text-warning">{{ scan_result.metrics.chlorosis_yellow_pct }}%</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-muted">ಕಂದು ಕಲೆ / Necrosis</div>
+                                <div class="fw-bold text-danger">{{ scan_result.metrics.necrotic_brown_pct }}%</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Symptoms Description -->
+                    <div class="mb-3">
+                        <h6 class="fw-bold text-dark mb-1"><i class="fa-solid fa-notes-medical text-danger me-2"></i>ರೋಗದ ಲಕ್ಷಣಗಳು / Key Symptoms:</h6>
+                        <p class="text-muted small mb-0">{{ scan_result.symptoms }}</p>
+                    </div>
+
+                    <!-- Chemical Treatment -->
+                    <div class="p-3 rounded-3 bg-danger-subtle border border-danger-subtle mb-3">
+                        <h6 class="fw-bold text-danger mb-1"><i class="fa-solid fa-flask me-2"></i>ರಾಸಾಯನಿಕ ನಿಯಂತ್ರಣ / Chemical Treatment:</h6>
+                        <p class="text-dark small mb-0">{{ scan_result.chemical_treatment }}</p>
+                    </div>
+
+                    <!-- Organic Treatment -->
+                    <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle mb-3">
+                        <h6 class="fw-bold text-success mb-1"><i class="fa-solid fa-leaf me-2"></i>ಸಾವಯವ ಮತ್ತು ಜೈವಿಕ ಪರಿಹಾರ / Organic & Bio Control:</h6>
+                        <p class="text-dark small mb-0">{{ scan_result.organic_treatment }}</p>
+                    </div>
+
+                    <!-- Prevention Tips -->
+                    <div class="mb-3">
+                        <h6 class="fw-bold text-dark mb-1"><i class="fa-solid fa-shield-virus text-primary me-2"></i>ಮುನ್ನೆಚ್ಚರಿಕೆ ಕ್ರಮಗಳು / Cultural & Prevention Tips:</h6>
+                        <p class="text-muted small mb-0">{{ scan_result.prevention_tips }}</p>
+                    </div>
+
+                    <!-- Prominent Uncertainty Warning / Disclaimer -->
+                    <div class="alert alert-warning d-flex align-items-start gap-2 mb-4" role="alert">
+                        <i class="fa-solid fa-triangle-exclamation text-warning fa-lg mt-1"></i>
+                        <div class="small">
+                            <strong>ಅನಿಶ್ಚಿತತೆಯ ಎಚ್ಚರಿಕೆ / Model Uncertainty Warning:</strong>
+                            {{ scan_result.uncertainty_warning }}
+                        </div>
+                    </div>
+
+                    <!-- Expert Consultation Button -->
+                    <div class="text-center pt-2 border-top">
+                        <button type="button" class="btn btn-outline-success btn-lg px-4" onclick="requestExpertConsult({{ scan_result.db_id or 1 }}, this)">
+                            <i class="fa-solid fa-user-doctor me-2"></i>ಕೃಷಿ ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ / Consult UASB Agricultural Expert
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {% else %}
+            <!-- Initial Prompt State -->
+            <div class="card border-0 rounded-4 p-5 text-center bg-white shadow-sm h-100 d-flex flex-column justify-content-center align-items-center">
+                <div class="km-stat-icon orange mb-3" style="width: 72px; height: 72px; font-size: 2.2rem;">
+                    <i class="fa-solid fa-camera"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-2">ಬೆಳೆಯ ಎಲೆಯ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ</h4>
+                <p class="text-muted mb-4" style="max-width: 440px;">
+                    Our computer vision image classifier screens for Early & Late Blight, Rice Blast,
+                    Potato Blight, and Cotton Leaf Curl with severity ratings and exact spray dosages.
+                </p>
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <span class="badge bg-light text-dark border p-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Tomato Early Blight</span>
+                    <span class="badge bg-light text-dark border p-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Rice Blast</span>
+                    <span class="badge bg-light text-dark border p-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Healthy Foliage</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- PREVIOUS SCANS HISTORY -->
+    <div class="mt-5">
+        <h5 class="fw-bold text-success mb-3">
+            <i class="fa-solid fa-clock-rotate-left me-2"></i>ಹಿಂದಿನ ಸ್ಕ್ಯಾನ್ ಇತಿಹಾಸ / Previous Scans History
+        </h5>
+        <div class="row g-3">
+            {% for s in scans %}
+            <div class="col-md-6 col-xl-4">
+                <div class="km-card p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge {% if s.severity == 'Severe' %}bg-danger{% elif s.severity == 'Moderate' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                            {{ s.severity }}
+                        </span>
+                        <small class="text-muted">{{ s.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-1">{{ s.crop_name }}: {{ s.detected_disease.split('(')[0] }}</h6>
+                    <div class="small text-muted mb-2">Confidence: <strong>{{ s.confidence_score }}%</strong></div>
+                    <p class="small text-muted text-truncate mb-2">{{ s.symptoms }}</p>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="small {% if s.expert_consulted %}text-success fw-bold{% else %}text-muted{% endif %}">
+                            {% if s.expert_consulted %}
+                            <i class="fa-solid fa-check-circle me-1"></i>Expert Consulted
+                            {% else %}
+                            <i class="fa-regular fa-clock me-1"></i>Self-Screened
+                            {% endif %}
+                        </span>
+                        <a href="{{ url_for('static', filename='uploads/' + s.image_path) }}" target="_blank" class="btn btn-sm btn-light border">
+                            <i class="fa-regular fa-image me-1"></i>View Image
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12 text-center py-4 text-muted small bg-white rounded-4 border">
+                ಯಾವುದೇ ಹಿಂದಿನ ಸ್ಕ್ಯಾನ್ ದಾಖಲೆಗಳಿಲ್ಲ. No previous scans found.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('imagePreview').src = e.target.result;
+            document.getElementById('previewContainer').classList.remove('d-none');
+            document.getElementById('uploadPrompt').classList.add('d-none');
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}ಕೃಷಿ ಹವಾಮಾನ ಸಹಾಯಕ / Weather Assistant - KRISHI MITRA 360°{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <!-- Header & District Switcher -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-success mb-1">
+                <i class="fa-solid fa-cloud-sun-rain me-2"></i>ಕೃಷಿ ಹವಾಮಾನ ಸಹಾಯಕ / Weather Assistant
+            </h3>
+            <p class="text-muted mb-0">District Agrometeorology, Rain Forecast & Agricultural Operations Advisory</p>
+        </div>
+
+        <!-- District Selector Form -->
+        <form method="GET" action="{{ url_for('weather') }}" class="d-flex align-items-center gap-2">
+            <label class="fw-semibold small text-muted text-nowrap d-none d-sm-inline">ಜಿಲ್ಲೆ / District:</label>
+            <select name="district" class="form-select" onchange="this.form.submit()">
+                {% for d in karnataka_districts %}
+                <option value="{{ d }}" {% if d == selected_district %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <!-- CURRENT WEATHER HERO CARD -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="km-card h-100 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-location-dot text-danger fa-lg"></i>
+                        <h4 class="fw-bold text-dark mb-0">{{ weather.district }}, Karnataka</h4>
+                        <span class="badge bg-light text-muted border small">{{ weather.zone }}</span>
+                    </div>
+                    <span class="badge {% if weather.is_live_api %}bg-success-subtle text-success border border-success-subtle{% else %}bg-warning-subtle text-dark border border-warning{% endif %}">
+                        {{ weather.source_badge }}
+                    </span>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div>
+                        <div class="display-4 fw-bold text-dark">{{ weather.temperature }}°C</div>
+                        <div class="text-muted">ಅನಿಸಿಕೆ ತಾಪಮಾನ / Feels like <strong>{{ weather.feels_like }}°C</strong></div>
+                        <h5 class="fw-bold text-success mt-1">{{ weather.condition }}</h5>
+                    </div>
+                    <div class="text-warning display-2">
+                        <i class="fa-solid {{ weather.icon }}"></i>
+                    </div>
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="row g-2 text-center">
+                    <div class="col-3 p-3 bg-light rounded-3">
+                        <div class="text-muted small">ಆರ್ದ್ರತೆ / Humidity</div>
+                        <div class="fw-bold fs-5 text-dark">{{ weather.humidity }}%</div>
+                    </div>
+                    <div class="col-3 p-3 bg-light rounded-3">
+                        <div class="text-muted small">ಮಳೆ / Rain Prob</div>
+                        <div class="fw-bold fs-5 text-primary">{{ weather.rain_prob }}%</div>
+                    </div>
+                    <div class="col-3 p-3 bg-light rounded-3">
+                        <div class="text-muted small">ಗಾಳಿ / Wind</div>
+                        <div class="fw-bold fs-5 text-dark">{{ weather.wind_speed }} <small style="font-size: 0.65rem;">km/h</small></div>
+                    </div>
+                    <div class="col-3 p-3 bg-light rounded-3">
+                        <div class="text-muted small">ಮಳೆ / Precip</div>
+                        <div class="fw-bold fs-5 text-dark">{{ weather.precipitation }} <small style="font-size: 0.65rem;">mm</small></div>
+                    </div>
+                </div>
+
+                <div class="mt-3 text-muted small" style="font-size: 0.76rem;">
+                    <i class="fa-solid fa-circle-info me-1"></i> Data transparency note: {{ weather.source_note }}
+                </div>
+            </div>
+        </div>
+
+        <!-- 5-DAY AGRO FORECAST -->
+        <div class="col-lg-6">
+            <div class="km-card h-100 p-4">
+                <h5 class="fw-bold text-success mb-3">
+                    <i class="fa-solid fa-calendar-week me-2"></i>5 ದಿನಗಳ ಮುನ್ಸೂಚನೆ / 5-Day Forecast
+                </h5>
+                <div class="vstack gap-2">
+                    {% for day in weather.forecast %}
+                    <div class="p-3 rounded-3 bg-light d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="fa-solid {{ day.icon }} fa-lg text-warning" style="width: 25px;"></i>
+                            <div>
+                                <div class="fw-bold text-dark">{{ day.day }}</div>
+                                <div class="small text-muted">{{ day.condition }}</div>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold text-dark">{{ day.max_temp }}° / <span class="text-muted fw-normal">{{ day.min_temp }}°C</span></div>
+                            <span class="badge {% if day.rain_prob >= 50 %}bg-primary text-white{% else %}bg-secondary-subtle text-secondary{% endif %}" style="font-size: 0.72rem;">
+                                <i class="fa-solid fa-umbrella me-1"></i>{{ day.rain_prob }}% Rain
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTIONABLE FARM ADVISORIES -->
+    <div class="km-card">
+        <div class="km-card-header">
+            <h5 class="fw-bold mb-0">
+                <i class="fa-solid fa-clipboard-check text-success me-2"></i>ಹವಾಮಾನ ಆಧಾರಿತ ಕೃಷಿ ನಿರ್ಧಾರಗಳು / Actionable Farm Advisories
+            </h5>
+        </div>
+        <div class="km-card-body">
+            <div class="row g-3">
+                {% for adv in weather.advisory %}
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 h-100 border-start border-4 border-{{ adv.type }} bg-{{ adv.type }}-subtle">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="fa-solid fa-circle-exclamation text-{{ adv.type }}"></i>
+                            <h6 class="fw-bold text-dark mb-0">{{ adv.title }}</h6>
+                        </div>
+                        <p class="text-muted small mb-0">{{ adv.text }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

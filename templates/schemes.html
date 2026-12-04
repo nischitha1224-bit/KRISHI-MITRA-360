@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು / Government Schemes - KRISHI MITRA 360°{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-success mb-1">
+                <i class="fa-solid fa-hand-holding-dollar me-2"></i>ಸರ್ಕಾರಿ ಯೋಜನೆಗಳ ಶೋಧಕ / Govt Scheme Finder
+            </h3>
+            <p class="text-muted mb-0">Karnataka & Central Agricultural Subsidies, Eligibility Checker & Official Application Portals</p>
+        </div>
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-bold">
+            <i class="fa-solid fa-building-columns me-1"></i> Karnataka FRUITS & DBT Linked
+        </span>
+    </div>
+
+    <!-- CATEGORY FILTER BUTTONS -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="{{ url_for('schemes', category='All') }}" class="btn btn-sm {% if selected_category == 'All' %}btn-success{% else %}btn-light border{% endif %} rounded-pill px-3">
+            ಎಲ್ಲಾ ಯೋಜನೆಗಳು / All Schemes
+        </a>
+        <a href="{{ url_for('schemes', category='Direct Benefit') }}" class="btn btn-sm {% if selected_category == 'Direct Benefit' %}btn-success{% else %}btn-light border{% endif %} rounded-pill px-3">
+            <i class="fa-solid fa-money-bill-transfer me-1"></i> ನೇರ ಧನಸಹಾಯ (Direct Benefit)
+        </a>
+        <a href="{{ url_for('schemes', category='Irrigation') }}" class="btn btn-sm {% if selected_category == 'Irrigation' %}btn-success{% else %}btn-light border{% endif %} rounded-pill px-3">
+            <i class="fa-solid fa-droplet me-1"></i> ನೀರಾವರಿ ಸಬ್ಸಿಡಿ (Irrigation)
+        </a>
+        <a href="{{ url_for('schemes', category='Insurance') }}" class="btn btn-sm {% if selected_category == 'Insurance' %}btn-success{% else %}btn-light border{% endif %} rounded-pill px-3">
+            <i class="fa-solid fa-shield-heart me-1"></i> ಬೆಳೆ ವಿಮೆ (Crop Insurance)
+        </a>
+        <a href="{{ url_for('schemes', category='Credit') }}" class="btn btn-sm {% if selected_category == 'Credit' %}btn-success{% else %}btn-light border{% endif %} rounded-pill px-3">
+            <i class="fa-solid fa-credit-card me-1"></i> ಕೃಷಿ ಸಾಲ (Credit & Loans)
+        </a>
+    </div>
+
+    <!-- SCHEMES CARDS GRID -->
+    <div class="row g-4">
+        {% for s in schemes %}
+        <div class="col-lg-6">
+            <div class="km-card h-100 p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">{{ s.category }}</span>
+                        <span class="badge bg-light text-muted border small">{{ s.application_portal }}</span>
+                    </div>
+
+                    <h5 class="fw-bold text-dark mb-1">{{ s.scheme_name }}</h5>
+                    {% if s.scheme_name_kannada %}
+                    <h6 class="text-success small fw-semibold mb-3">{{ s.scheme_name_kannada }}</h6>
+                    {% endif %}
+
+                    <p class="small text-muted mb-3">{{ s.description }}</p>
+
+                    <!-- Benefits Highlight -->
+                    <div class="p-3 bg-success-subtle rounded-3 border border-success-subtle mb-3 small">
+                        <strong class="text-success"><i class="fa-solid fa-gift me-1"></i>ಸೌಲಭ್ಯಗಳು ಮತ್ತು ಸಬ್ಸಿಡಿ / Benefits:</strong>
+                        <div class="text-dark mt-1">{{ s.benefits }}</div>
+                    </div>
+
+                    <!-- Eligibility -->
+                    <div class="mb-3 small">
+                        <strong class="text-dark"><i class="fa-solid fa-user-check text-primary me-1"></i>ಅರ್ಹತೆ / Eligibility:</strong>
+                        <div class="text-muted mt-1">{{ s.eligibility }}</div>
+                    </div>
+
+                    <!-- Required Documents -->
+                    <div class="mb-3 small">
+                        <strong class="text-dark"><i class="fa-solid fa-file-circle-check text-warning me-1"></i>ಅಗತ್ಯ ದಾಖಲೆಗಳು / Required Documents:</strong>
+                        <div class="text-muted mt-1">{{ s.required_documents }}</div>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="pt-3 border-top mt-auto text-end">
+                    <a href="{{ s.official_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-km-outline btn-sm">
+                        <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ಗೆ ಭೇಟಿ ನೀಡಿ / Apply on Official Portal
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5 bg-white rounded-4 border">
+            <i class="fa-solid fa-building-columns fa-3x text-muted mb-2"></i>
+            <h5 class="fw-bold text-dark">ಯಾವುದೇ ಯೋಜನೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ</h5>
+            <p class="text-muted small">No schemes found under this filter category.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}ರೈತರ ಪ್ರೊಫೈಲ್ / My Farm Profile - KRISHI MITRA 360°{% endblock %}
+
+{% block content %}
+<div class="container py-2" style="max-width: 900px;">
+
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-success mb-1">
+                <i class="fa-regular fa-id-card me-2"></i>ರೈತರ ಪ್ರೊಫೈಲ್ / My Farm Profile
+            </h3>
+            <p class="text-muted mb-0">Farmer Details, Landholding Records & Language Preferences</p>
+        </div>
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-bold text-uppercase">
+            <i class="fa-solid fa-user-check me-1"></i> {{ user.role }} Account
+        </span>
+    </div>
+
+    <!-- PROFILE EDIT FORM -->
+    <div class="km-card p-4 p-md-5 mb-4">
+        <form method="POST" action="{{ url_for('profile') }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">ರೈತರ ಪೂರ್ಣ ಹೆಸರು / Full Name *</label>
+                    <input type="text" name="full_name" class="form-control" value="{{ user.full_name }}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ / Registered Phone</label>
+                    <input type="text" class="form-control bg-light" value="{{ user.phone }}" readonly>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">ಆದ್ಯತೆಯ ಭಾಷೆ / Preferred Language</label>
+                    <select name="preferred_language" class="form-select">
+                        <option value="kn" {% if user.preferred_language == 'kn' %}selected{% endif %}>ಕನ್ನಡ (Kannada)</option>
+                        <option value="en" {% if user.preferred_language == 'en' %}selected{% endif %}>English</option>
+                        <option value="hi" {% if user.preferred_language == 'hi' %}selected{% endif %}>हिंदी (Hindi)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">ಜಿಲ್ಲೆ / Karnataka District *</label>
+                    <select name="district" class="form-select" required>
+                        {% for d in karnataka_districts %}
+                        <option value="{{ d }}" {% if profile and profile.district == d %}selected{% endif %}>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">ತಾಲೂಕು / Taluk</label>
+                    <input type="text" name="taluk" class="form-control" value="{{ profile.taluk if profile else '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">ಗ್ರಾಮ / Village</label>
+                    <input type="text" name="village" class="form-control" value="{{ profile.village if profile else '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">ಹಿಡುವಳಿ ವಿಸ್ತೀರ್ಣ / Landholding (Acres) *</label>
+                    <input type="number" step="0.25" min="0.25" name="landholding_acres" class="form-control" value="{{ profile.landholding_acres if profile else 2.5 }}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">ನೀರಾವರಿ ಮೂಲ / Water Source</label>
+                    <input type="text" name="irrigation_source" class="form-control" value="{{ profile.irrigation_source if profile else 'Canal & Borewell' }}">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label fw-semibold">ಪ್ರಮುಖ ಬೆಳೆಗಳು / Primary Crops</label>
+                    <input type="text" name="primary_crops" class="form-control" value="{{ profile.primary_crops if profile else 'Ragi, Paddy' }}">
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top text-end">
+                <button type="submit" class="btn btn-km-primary px-4 py-2">
+                    <i class="fa-solid fa-floppy-disk me-2"></i>ಪ್ರೊಫೈಲ್ ನವೀಕರಿಸಿ / Save Profile Changes
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- FARM STATISTICS SUMMARY -->
+    <div class="km-card p-4">
+        <h5 class="fw-bold text-success mb-3">
+            <i class="fa-solid fa-chart-simple me-2"></i>ಕೃಷಿ ಕ್ಷೇತ್ರದ ಸಾರಾಂಶ / Farm Statistics
+        </h5>
+        <div class="row g-3 text-center small">
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded-3 border">
+                    <div class="text-muted">ರೋಗ ಸ್ಕ್ಯಾನ್‌ಗಳು / Scans</div>
+                    <div class="fs-4 fw-bold text-dark">{{ user.scans|length }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded-3 border">
+                    <div class="small text-muted">ಬೆಳೆ ಶಿಫಾರಸು / Crops</div>
+                    <div class="fs-4 fw-bold text-dark">{{ user.recommendations|length }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded-3 border">
+                    <div class="small text-muted">ಕಾರ್ಯಗಳು / Tasks</div>
+                    <div class="fs-4 fw-bold text-dark">{{ user.tasks|length }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded-3 border">
+                    <div class="small text-muted">ಜಾನುವಾರು / Livestock</div>
+                    <div class="fs-4 fw-bold text-dark">{{ user.livestock|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

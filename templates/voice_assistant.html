@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}ಧ್ವನಿ ಸಹಾಯಕ / AI Voice Assistant - KRISHI MITRA 360°{% endblock %}
+
+{% block content %}
+<div class="container py-2" style="max-width: 900px;">
+
+    <!-- Header -->
+    <div class="text-center mb-4">
+        <div class="km-brand-logo mx-auto mb-2" style="width: 58px; height: 58px; font-size: 1.8rem;">
+            <i class="fa-solid fa-microphone-lines"></i>
+        </div>
+        <h3 class="fw-bold text-success mb-1">ಬಹುಭಾಷಾ ಕೃಷಿ ಧ್ವನಿ ಸಹಾಯಕ</h3>
+        <h6 class="text-muted">Multilingual AI Farming Voice Companion (ಕನ್ನಡ / English / हिंदी)</h6>
+        <p class="small text-muted mb-0">Ask in your native dialect using speech or text; receive spoken advice & actionable guides</p>
+    </div>
+
+    <!-- MAIN VOICE INTERFACE CARD -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden mb-4">
+        <!-- Voice Controls Header -->
+        <div class="p-3 bg-light border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-language text-success fa-lg"></i>
+                <label class="fw-semibold small mb-0">ಸಂವಾದದ ಭಾಷೆ / Language:</label>
+                <select id="kmVoiceLangSelect" class="form-select form-select-sm" style="width: 170px;">
+                    <option value="kn" selected>ಕನ್ನಡ (Kannada)</option>
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी (Hindi)</option>
+                </select>
+            </div>
+            <div class="d-flex align-items-center gap-2 small text-muted">
+                <i class="fa-solid fa-volume-high text-success"></i>
+                <span>ಧ್ವನಿ ಪ್ರತಿಕ್ರಿಯೆ ಸಕ್ರಿಯವಾಗಿದೆ / Voice Output Active</span>
+            </div>
+        </div>
+
+        <!-- Chat Conversation Logs Area -->
+        <div id="kmVoiceChatLogs" class="p-4" style="height: 380px; overflow-y: auto; background-color: #fafdfa;">
+            <!-- Welcome Greeting from Bot -->
+            <div class="d-flex justify-content-start mb-3">
+                <div class="bg-white border p-3 rounded-4 shadow-sm" style="max-width: 85%;">
+                    <div class="fw-bold text-success small mb-1">
+                        <i class="fa-solid fa-robot me-1"></i> Krishi Mitra AI (ಕೃಷಿ ಮಿತ್ರ)
+                    </div>
+                    <div class="text-dark">
+                        ನಮಸ್ಕಾರ! ನಾನು ನಿಮ್ಮ ಡಿಜಿಟಲ್ ಕೃಷಿ ಮಿತ್ರ. ರಾಗಿ, ಭತ್ತ, ತರಕಾರಿ ಬೇಸಾಯ, ಕೀಟ-ರೋಗ ನಿಯಂತ್ರಣ,
+                        ಕರ್ನಾಟಕ APMC ಮಾರುಕಟ್ಟೆ ದರಗಳು ಅಥವಾ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳ ಬಗ್ಗೆ ಮೈಕ್ ಒತ್ತಿ ಧ್ವನಿಯ ಮೂಲಕ ಕೇಳಿ.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visual Audio Waves (Shown during listening) -->
+        <div id="kmAudioWaves" class="km-audio-waves" style="display: none;">
+            <div class="km-audio-wave-bar"></div>
+            <div class="km-audio-wave-bar"></div>
+            <div class="km-audio-wave-bar"></div>
+            <div class="km-audio-wave-bar"></div>
+            <div class="km-audio-wave-bar"></div>
+            <div class="km-audio-wave-bar"></div>
+        </div>
+
+        <!-- Audio Status Message -->
+        <div class="text-center py-2 bg-light border-top border-bottom small text-muted" id="kmVoiceStatus">
+            ಕೃಷಿ ಮಿತ್ರ ಕೇಳುತ್ತಿದೆ... ಧ್ವನಿ ಬಟನ್ ಒತ್ತಿ ಮಾತನಾಡಿ. / Tap mic to speak.
+        </div>
+
+        <!-- Bottom Voice & Text Input Bar -->
+        <div class="p-3 bg-white">
+            <div class="d-flex align-items-center gap-2">
+                <!-- Large Mic Toggle Button -->
+                <button type="button" id="kmVoiceMicBtn" class="btn btn-success rounded-circle d-flex align-items-center justify-content-center shadow" style="width: 52px; height: 52px; flex-shrink: 0;" title="ಧ್ವನಿ ಬಟನ್ ಒತ್ತಿ ಮಾತನಾಡಿ / Tap to speak">
+                    <i class="fa-solid fa-microphone fa-lg"></i>
+                </button>
+
+                <!-- Text Input Fallback -->
+                <input type="text" id="kmVoiceTextInput" class="form-control form-control-lg rounded-pill px-4" placeholder="ಇಲ್ಲಿ ಪ್ರಶ್ನೆ ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಿ... / Type or speak...">
+
+                <!-- Send Button -->
+                <button type="button" id="kmVoiceSendBtn" class="btn btn-km-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 52px; height: 52px; flex-shrink: 0;">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK TOPIC PROMPTS CHIPS -->
+    <div class="card border-0 rounded-4 p-4 bg-white shadow-sm">
+        <h6 class="fw-bold text-muted small text-uppercase mb-3">
+            <i class="fa-solid fa-wand-magic-sparkles text-success me-1"></i> ಸಾಮಾನ್ಯವಾಗಿ ಕೇಳಲಾಗುವ ಪ್ರಶ್ನೆಗಳು / Frequently Asked Questions:
+        </h6>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-sm btn-outline-success rounded-pill km-voice-chip" data-query="ರಾಗಿ ಬಿತ್ತನೆ ಯಾವಾಗ ಮಾಡಬೇಕು?" data-lang="kn">
+                <i class="fa-regular fa-comment-dots me-1"></i> ರಾಗಿ ಬಿತ್ತನೆ ಯಾವಾಗ ಮಾಡಬೇಕು?
+            </button>
+            <button class="btn btn-sm btn-outline-success rounded-pill km-voice-chip" data-query="ಟೊಮೇಟೊ ಎಲೆ ಹಳದಿಯಾಗುತ್ತಿದೆ ಏನು ಮಾಡಬೇಕು?" data-lang="kn">
+                <i class="fa-regular fa-comment-dots me-1"></i> ಟೊಮೇಟೊ ಎಲೆ ಹಳದಿಯಾಗುತ್ತಿದೆ ಏನು ಮಾಡಬೇಕು?
+            </button>
+            <button class="btn btn-sm btn-outline-success rounded-pill km-voice-chip" data-query="ಇಂದಿನ ಎಪಿಎಂಸಿ ಮಾರುಕಟ್ಟೆ ದರ ಎಷ್ಟು?" data-lang="kn">
+                <i class="fa-regular fa-comment-dots me-1"></i> ಇಂದಿನ ಮಾರುಕಟ್ಟೆ ದರ ಎಷ್ಟು?
+            </button>
+            <button class="btn btn-sm btn-outline-success rounded-pill km-voice-chip" data-query="ರೈತ ಸಿರಿ ಯೋಜನೆಯ ಸಬ್ಸಿಡಿ ಎಷ್ಟು?" data-lang="kn">
+                <i class="fa-regular fa-comment-dots me-1"></i> ರೈತ ಸಿರಿ ಯೋಜನೆಯ ಸಬ್ಸಿಡಿ ಎಷ್ಟು?
+            </button>
+            <button class="btn btn-sm btn-outline-primary rounded-pill km-voice-chip" data-query="What is the fertilizer dosage for Paddy?" data-lang="en">
+                <i class="fa-regular fa-comment-dots me-1"></i> Fertilizer dosage for Paddy?
+            </button>
+            <button class="btn btn-sm btn-outline-secondary rounded-pill km-voice-chip" data-query="गाय का दूध बढ़ाने के उपाय क्या हैं?" data-lang="hi">
+                <i class="fa-regular fa-comment-dots me-1"></i> गाय का दूध बढ़ाने के उपाय?
+            </button>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/voice_assistant.js') }}"></script>
+{% endblock %}

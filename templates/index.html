@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+
+{% block title %}KRISHI MITRA 360° | ನಿಮ್ಮ ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಸಂಗಾತಿ - INVENTRON 2026{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+
+    <!-- Hero Section -->
+    <div class="row align-items-center rounded-4 p-4 p-md-5 mb-5 shadow-sm" style="background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 50%, #388e3c 100%); color: white;">
+        <div class="col-lg-7 mb-4 mb-lg-0">
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white bg-opacity-20 text-white mb-3 small fw-semibold">
+                <i class="fa-solid fa-trophy text-warning"></i> Team BhoomiByte • INVENTRON 2026 Hackathon
+            </div>
+            <h1 class="display-5 fw-bold mb-3">
+                ನಿಮ್ಮ ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಸಂಗಾತಿ <br>
+                <span class="text-warning">KRISHI MITRA 360°</span>
+            </h1>
+            <p class="lead mb-4 opacity-90">
+                Empowering small & marginal farmers across Karnataka with AI crop recommendations,
+                leaf disease screening, live agrometeorology, APMC market prices, and Kannada voice guidance.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{{ url_for('register') }}" class="btn btn-warning btn-lg fw-bold px-4 shadow">
+                    <i class="fa-solid fa-user-plus me-2"></i>ಈಗಲೇ ನೋಂದಾಯಿಸಿ / Register
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg fw-bold px-4">
+                    <i class="fa-solid fa-arrow-right-to-bracket me-2"></i>ಲಾಗಿನ್ / Login
+                </a>
+            </div>
+
+            <!-- Demo Credentials Quick Access Pill -->
+            <div class="mt-4 pt-3 border-top border-white border-opacity-25 small">
+                <span class="badge bg-white text-success me-2 fw-bold">QUICK HACKATHON DEMO</span>
+                Farmer Demo: <strong>ramanna</strong> / <strong>farmer123</strong> | Admin Demo: <strong>admin</strong> / <strong>admin123</strong>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <!-- Hero Live Weather & APMC Snippet Card -->
+            <div class="card border-0 rounded-4 shadow-lg text-dark bg-white p-3 p-md-4">
+                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-location-dot text-danger"></i>
+                        <strong class="text-success">{{ weather.district }}, Karnataka</strong>
+                    </div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                        {{ weather.source_badge }}
+                    </span>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <div class="display-6 fw-bold text-dark">{{ weather.temperature }}°C</div>
+                        <div class="text-muted small">Feels like {{ weather.feels_like }}°C • {{ weather.condition }}</div>
+                    </div>
+                    <div class="text-warning fs-1">
+                        <i class="fa-solid {{ weather.icon }}"></i>
+                    </div>
+                </div>
+
+                <div class="row g-2 text-center small mb-3">
+                    <div class="col-4 p-2 bg-light rounded-3">
+                        <div class="text-muted">ಆರ್ದ್ರತೆ / Humidity</div>
+                        <div class="fw-bold text-dark">{{ weather.humidity }}%</div>
+                    </div>
+                    <div class="col-4 p-2 bg-light rounded-3">
+                        <div class="text-muted">ಮಳೆ / Rain Prob</div>
+                        <div class="fw-bold text-primary">{{ weather.rain_prob }}%</div>
+                    </div>
+                    <div class="col-4 p-2 bg-light rounded-3">
+                        <div class="text-muted">ಗಾಳಿ / Wind</div>
+                        <div class="fw-bold text-dark">{{ weather.wind_speed }} km/h</div>
+                    </div>
+                </div>
+
+                <!-- Latest Market Ticker -->
+                <div class="bg-success-subtle p-2 px-3 rounded-3 border border-success-subtle d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-success fw-bold small"><i class="fa-solid fa-arrow-trend-up me-1"></i> Ragi (ರಾಗಿ) APMC Rate</div>
+                        <div class="fw-bold text-dark">₹4,200 / Quintal <span class="badge bg-success text-white small">+2.4%</span></div>
+                    </div>
+                    <a href="{{ url_for('login') }}" class="btn btn-sm btn-success fw-bold">View Mandis</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Value Highlights -->
+    <div class="row g-4 mb-5 text-center">
+        <div class="col-md-3">
+            <div class="km-stat-card justify-content-center flex-column text-center h-100 p-4">
+                <div class="km-stat-icon green mx-auto">
+                    <i class="fa-solid fa-seedling"></i>
+                </div>
+                <h5 class="fw-bold mt-2 mb-1">AI Crop Advisor</h5>
+                <p class="text-muted small mb-0">Multi-parameter agronomic matching for Karnataka soil, season, pH & NPK.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="km-stat-card justify-content-center flex-column text-center h-100 p-4">
+                <div class="km-stat-icon orange mx-auto">
+                    <i class="fa-solid fa-virus-slash"></i>
+                </div>
+                <h5 class="fw-bold mt-2 mb-1">AI Leaf Scanner</h5>
+                <p class="text-muted small mb-0">Instant plant disease detection with confidence score, organic & chemical remedies.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="km-stat-card justify-content-center flex-column text-center h-100 p-4">
+                <div class="km-stat-icon blue mx-auto">
+                    <i class="fa-solid fa-microphone-lines"></i>
+                </div>
+                <h5 class="fw-bold mt-2 mb-1">Kannada Voice AI</h5>
+                <p class="text-muted small mb-0">Natural voice questions & answers in Kannada, English & Hindi for rural farmers.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="km-stat-card justify-content-center flex-column text-center h-100 p-4">
+                <div class="km-stat-icon gold mx-auto">
+                    <i class="fa-solid fa-store"></i>
+                </div>
+                <h5 class="fw-bold mt-2 mb-1">APMC Market Connect</h5>
+                <p class="text-muted small mb-0">Live benchmark prices, Mandi comparisons & 7-day price trajectory analytics.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 14 Modules Overview Grid -->
+    <div class="mb-5">
+        <div class="text-center mb-4">
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-bold">COMPREHENSIVE 360° ECOSYSTEM</span>
+            <h2 class="fw-bold mt-2">ಸಂಪೂರ್ಣ ಡಿಜಿಟಲ್ ಕೃಷಿ ವೇದಿಕೆ / Complete Farming Modules</h2>
+            <p class="text-muted">Designed specifically to bridge technological accessibility for smallholder farmers in Karnataka</p>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4 col-sm-6">
+                <div class="km-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="km-stat-icon green"><i class="fa-solid fa-seedling"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">1. AI Crop Advisor</h6>
+                            <p class="text-muted small mb-0">Karnataka soil & season calibrated crop ranking engine.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="km-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="km-stat-icon orange"><i class="fa-solid fa-camera"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">2. AI Disease Scanner</h6>
+                            <p class="text-muted small mb-0">Image analysis, severity metric & expert consultation.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="km-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="km-stat-icon blue"><i class="fa-solid fa-cloud-sun"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">3. Weather Assistant</h6>
+                            <p class="text-muted small mb-0">Open-Meteo live API, spray windows & rain forecast.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="km-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="km-stat-icon gold"><i class="fa-solid fa-vial"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">4. Soil & Fertilizer Guide</h6>
+                            <p class="text-muted small mb-0">NPK balance calculator, Jeevamrutha & organic alternatives.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="km-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="km-stat-icon green"><i class="fa-solid fa-coins"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">5. Market Connect (APMC)</h6>
+                            <p class="text-muted small mb-0">Min, max, modal prices across Bangalore, Mandya, Belagavi.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="km-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="km-stat-icon blue"><i class="fa-solid fa-microphone"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">6. Multilingual Voice AI</h6>
+                            <p class="text-muted small mb-0">Audio voice recognition & speech output in Kannada.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="km-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="km-stat-icon blue"><i class="fa-solid fa-droplet"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">7. Smart Irrigation</h6>
+                            <p class="text-muted small mb-0">Evapotranspiration & drip run-time calculations.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="km-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="km-stat-icon gold"><i class="fa-solid fa-calendar-check"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">8. Farming Calendar</h6>
+                            <p class="text-muted small mb-0">Sowing, fertilizer top-dressing & harvest schedules.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="km-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="km-stat-icon orange"><i class="fa-solid fa-cow"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">9. Livestock Management</h6>
+                            <p class="text-muted small mb-0">Native Hallikar breeds, milk logging & vaccination alerts.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="km-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="km-stat-icon green"><i class="fa-solid fa-users"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">10. Farmer Community</h6>
+                            <p class="text-muted small mb-0">Discussion forum with UASB scientific expert replies.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="km-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="km-stat-icon blue"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">11. Government Schemes</h6>
+                            <p class="text-muted small mb-0">Raitha Siri, Krishi Bhagya, Ganga Kalyana finder.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="km-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="km-stat-icon gold"><i class="fa-solid fa-wallet"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">12. Farm Expense Tracker</h6>
+                            <p class="text-muted small mb-0">Input costs, crop sales, net profit/loss analytics.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Karnataka Farmers Testimonials -->
+    <div class="card border-0 rounded-4 p-4 p-md-5 mb-5 bg-light">
+        <div class="text-center mb-4">
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-bold">FIELD VALIDATION</span>
+            <h3 class="fw-bold mt-2">ರೈತರ ಅನಿಸಿಕೆಗಳು / Farmer Stories from Karnataka</h3>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 p-4 rounded-4 shadow-sm bg-white">
+                    <div class="text-warning mb-2">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-muted italic mb-3">
+                        "ಕನ್ನಡ ಧ್ವನಿ ಸಹಾಯಕದಲ್ಲಿ ರಾಗಿ ಬಿತ್ತನೆ ಯಾವಾಗ ಎಂದು ಕೇಳಿದೆ. ತಕ್ಷಣ GPU-28 ತಳಿ ಮತ್ತು ರಸಗೊಬ್ಬರ ಪ್ರಮಾಣ ತಿಳಿಸಿತು. ತುಂಬಾ ಅನುಕೂಲಕರ!"
+                    </p>
+                    <div class="d-flex align-items-center gap-3 border-top pt-3">
+                        <div class="rounded-circle bg-success text-white p-2 fw-bold">RG</div>
+                        <div>
+                            <div class="fw-bold">Ramanna Gowda</div>
+                            <small class="text-muted">Maddur Taluk, Mandya (3.5 Acres)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 p-4 rounded-4 shadow-sm bg-white">
+                    <div class="text-warning mb-2">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-muted italic mb-3">
+                        "ಟೊಮೇಟೊ ಎಲೆ ಹಳದಿಯಾಗಿದ್ದಾಗ ಫೋಟೋ ಸ್ಕ್ಯಾನ್ ಮಾಡಿದೆ. ಅರ್ಲಿ ಬ್ಲೈಟ್ ರೋಗವೆಂದು ಪತ್ತೆಹಚ್ಚಿ ಬೇವಿನ ಎಣ್ಣೆ ಸಿಂಪಡಿಸಲು ಹೇಳಿತು. ಬೆಳೆ ಉಳಿಯಿತು."
+                    </p>
+                    <div class="d-flex align-items-center gap-3 border-top pt-3">
+                        <div class="rounded-circle bg-primary text-white p-2 fw-bold">SK</div>
+                        <div>
+                            <div class="fw-bold">Suresh Kumar</div>
+                            <small class="text-muted">Channarayapatna, Hassan (2 Acres)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 p-4 rounded-4 shadow-sm bg-white">
+                    <div class="text-warning mb-2">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-muted italic mb-3">
+                        "ಮಾರುಕಟ್ಟೆ ದರಗಳನ್ನು ಹೋಲಿಸಿ ನೋಡಿದೆ. ಹುಬ್ಬಳ್ಳಿ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹300 ಹೆಚ್ಚು ದರ ಸಿಕ್ಕಿದ್ದರಿಂದ ಅಲ್ಲಿಗೆ ಸಾಗಿಸಿ ಲಾಭ ಪಡೆದೆ."
+                    </p>
+                    <div class="d-flex align-items-center gap-3 border-top pt-3">
+                        <div class="rounded-circle bg-warning text-dark p-2 fw-bold">BP</div>
+                        <div>
+                            <div class="fw-bold">Basavaraj Patil</div>
+                            <small class="text-muted">Kundgol, Dharwad (5 Acres)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Final Call to Action -->
+    <div class="text-center py-4">
+        <h3 class="fw-bold mb-3">ನಿಮ್ಮ ಕೃಷಿ ಪಯಣವನ್ನು ಇಂದೇ ಸ್ಮಾರ್ಟ್ ಮಾಡಿಕೊಳ್ಳಿ!</h3>
+        <p class="text-muted mb-4">Start your intelligent farming journey with Krishi Mitra 360°</p>
+        <a href="{{ url_for('register') }}" class="btn btn-km-primary btn-lg px-5 shadow">
+            <i class="fa-solid fa-arrow-right me-2"></i>ಈಗಲೇ ಪ್ರಾರಂಭಿಸಿ / Get Started Free
+        </a>
+    </div>
+
+</div>
+{% endblock %}

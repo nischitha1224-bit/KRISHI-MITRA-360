@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}ರೈತರ ನೋಂದಣಿ / Farmer Registration - KRISHI MITRA 360°{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-md-8 col-lg-7">
+        <div class="card border-0 rounded-4 shadow-sm p-4 p-md-5 bg-white">
+            <div class="text-center mb-4">
+                <div class="km-brand-logo mx-auto mb-3" style="width: 58px; height: 58px; font-size: 1.8rem;">
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+                <h3 class="fw-bold text-success mb-1">ರೈತರ ನೋಂದಣಿ</h3>
+                <h6 class="text-muted">Farmer Registration • KRISHI MITRA 360°</h6>
+                <p class="small text-muted">Join Karnataka's digital farming assistant</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('register') }}" class="needs-validation">
+                <div class="row g-3">
+                    <!-- Full Name -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ರೈತರ ಪೂರ್ಣ ಹೆಸರು / Full Name *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa-solid fa-user text-success"></i></span>
+                            <input type="text" name="full_name" class="form-control" placeholder="e.g. Ramanna Gowda" required>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Phone -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ / Phone Number *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">+91</span>
+                            <input type="tel" name="phone" class="form-control" placeholder="9845012345" pattern="[0-9]{10}" required>
+                        </div>
+                    </div>
+
+                    <!-- Username -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ಬಳಕೆದಾರ ಹೆಸರು / Username *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">@</span>
+                            <input type="text" name="username" class="form-control" placeholder="e.g. ramanna26" required>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ಪಾಸ್‌ವರ್ಡ್ / Password *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-success"></i></span>
+                            <input type="password" name="password" class="form-control" placeholder="Min 6 characters" minlength="6" required>
+                        </div>
+                    </div>
+
+                    <!-- District -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ಜಿಲ್ಲೆ / Karnataka District *</label>
+                        <select name="district" class="form-select" required>
+                            {% for d in karnataka_districts %}
+                            <option value="{{ d }}" {% if d == 'Mandya' %}selected{% endif %}>{{ d }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Taluk -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ತಾಲೂಕು / Taluk</label>
+                        <input type="text" name="taluk" class="form-control" placeholder="e.g. Maddur / Pandavapura">
+                    </div>
+
+                    <!-- Village -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ಗ್ರಾಮ / Village</label>
+                        <input type="text" name="village" class="form-control" placeholder="e.g. Shivapura">
+                    </div>
+
+                    <!-- Landholding Size -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ಜಮೀನಿನ ವಿಸ್ತೀರ್ಣ / Land Size (Acres) *</label>
+                        <div class="input-group">
+                            <input type="number" step="0.25" min="0.25" max="200" name="land_size" class="form-control" value="2.5" required>
+                            <span class="input-group-text bg-light">Acres (ಎಕರೆ)</span>
+                        </div>
+                    </div>
+
+                    <!-- Primary Crops -->
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">ಪ್ರಮುಖ ಬೆಳೆಗಳು / Primary Crops</label>
+                        <input type="text" name="primary_crops" class="form-control" placeholder="e.g. Ragi, Paddy, Sugarcane, Tomato" value="Ragi, Paddy">
+                    </div>
+
+                    <!-- Language Preference -->
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">ಆದ್ಯತೆಯ ಭಾಷೆ / Preferred Language</label>
+                        <div class="d-flex gap-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="preferred_language" id="langKn" value="kn" checked>
+                                <label class="form-check-label fw-semibold" for="langKn">ಕನ್ನಡ (Kannada)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="preferred_language" id="langEn" value="en">
+                                <label class="form-check-label fw-semibold" for="langEn">English</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="preferred_language" id="langHi" value="hi">
+                                <label class="form-check-label fw-semibold" for="langHi">हिंदी (Hindi)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-km-primary btn-lg w-100 py-3 shadow">
+                        <i class="fa-solid fa-user-plus me-2"></i>ನೋಂದಣಿ ಪೂರ್ಣಗೊಳಿಸಿ / Register Now
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center mt-4 pt-3 border-top">
+                <span class="text-muted">ಈಗಾಗಲೇ ಖಾತೆ ಹೊಂದಿದ್ದೀರಾ? Already have an account?</span>
+                <a href="{{ url_for('login') }}" class="text-success fw-bold ms-1 text-decoration-none">ಲಾಗಿನ್ ಮಾಡಿ / Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

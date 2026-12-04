@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}ಸ್ಮಾರ್ಟ್ ನೀರಾವರಿ / Smart Irrigation - KRISHI MITRA 360°{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-success mb-1">
+                <i class="fa-solid fa-droplet me-2"></i>ಸ್ಮಾರ್ಟ್ ನೀರಾವರಿ ಸಹಾಯಕ / Smart Irrigation
+            </h3>
+            <p class="text-muted mb-0">Crop Coefficient (Kc) & Weather-Adjusted Precision Water Management</p>
+        </div>
+        <span class="badge bg-primary-subtle text-primary border border-primary px-3 py-2 rounded-pill fw-bold">
+            <i class="fa-solid fa-faucet-drip me-1"></i> Micro-Irrigation Calibrated
+        </span>
+    </div>
+
+    <div class="row g-4">
+        <!-- IRRIGATION CALCULATOR FORM -->
+        <div class="col-lg-5">
+            <div class="km-card">
+                <div class="km-card-header">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fa-solid fa-calculator text-success me-2"></i>ನೀರಾವರಿ ಗಣಕಯಂತ್ರ / Water Requirement Calculator
+                    </h5>
+                </div>
+                <div class="km-card-body">
+                    <form method="POST" action="{{ url_for('irrigation') }}">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">ಬೆಳೆಯ ಹೆಸರು / Crop *</label>
+                            <select name="crop" class="form-select" required>
+                                <option value="Ragi" {% if calc and calc.crop == 'Ragi' %}selected{% endif %}>ರಾಗಿ (Finger Millet / Ragi)</option>
+                                <option value="Paddy" {% if calc and calc.crop == 'Paddy' %}selected{% endif %}>ಭತ್ತ (Paddy / Rice)</option>
+                                <option value="Sugarcane" {% if calc and calc.crop == 'Sugarcane' %}selected{% endif %}>ಕಬ್ಬು (Sugarcane)</option>
+                                <option value="Tomato" {% if calc and calc.crop == 'Tomato' %}selected{% endif %}>ಟೊಮೇಟೊ (Tomato)</option>
+                                <option value="Maize" {% if calc and calc.crop == 'Maize' %}selected{% endif %}>ಮೆಕ್ಕೆಜೋಳ (Maize / Corn)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">ಬೆಳವಣಿಗೆಯ ಹಂತ / Growth Stage *</label>
+                            <select name="growth_stage" class="form-select" required>
+                                <option value="Initial" {% if calc and calc.stage == 'Initial' %}selected{% endif %}>ಆರಂಭಿಕ ಹಂತ (Initial / Germination)</option>
+                                <option value="Vegetative" {% if calc and calc.stage == 'Vegetative' %}selected{% endif %}>ಕವಲೊಡೆಯುವ ಹಂತ (Vegetative Growth)</option>
+                                <option value="Flowering" {% if calc and calc.stage == 'Flowering' %}selected{% endif %}>ಹೂವು & ಕಾಳು ಕಟ್ಟುವ ಹಂತ (Flowering / Peak)</option>
+                                <option value="Maturity" {% if calc and calc.stage == 'Maturity' %}selected{% endif %}>ಕಾಳು ಬಲಿಯುವ ಹಂತ (Maturity / Harvest)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">ಮಣ್ಣಿನ ವಿಧ / Soil Texture</label>
+                            <select name="soil_type" class="form-select">
+                                <option value="Red Loamy" {% if calc and calc.soil == 'Red Loamy' %}selected{% endif %}>ಕೆಂಪು ಗೋಡು ಮಣ್ಣು (Red Loamy)</option>
+                                <option value="Black Clayey" {% if calc and calc.soil == 'Black Clayey' %}selected{% endif %}>ಕಪ್ಪು ಎರೆಮಣ್ಣು (Black Clayey - High Water Holding)</option>
+                                <option value="Sandy Loam" {% if calc and calc.soil == 'Sandy Loam' %}selected{% endif %}>ಮರಳು ಮಿಶ್ರಿತ ಗೋಡು (Sandy Loam - Fast Drainage)</option>
+                            </select>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">ವಿಸ್ತೀರ್ಣ / Area (Acres) *</label>
+                                <input type="number" step="0.25" min="0.25" max="50" name="area_acres" class="form-control" value="{{ calc.area if calc else 2.0 }}" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">ಪದ್ಧತಿ / Method *</label>
+                                <select name="irrigation_type" class="form-select" required>
+                                    <option value="Drip" {% if calc and calc.method == 'Drip' %}selected{% endif %}>ಹನಿ ನೀರಾವರಿ (Drip)</option>
+                                    <option value="Sprinkler" {% if calc and calc.method == 'Sprinkler' %}selected{% endif %}>ತುಂತುರು (Sprinkler)</option>
+                                    <option value="Flood" {% if calc and calc.method == 'Flood' %}selected{% endif %}>ಹರಿ ನೀರಾವರಿ (Flood / Furrow)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-km-primary btn-lg w-100 py-3 shadow">
+                            <i class="fa-solid fa-droplet me-2"></i>ನೀರಿನ ಅಗತ್ಯತೆ ಲೆಕ್ಕಹಾಕಿ / Calculate Water Needs
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTS & IRRIGATION SCHEDULE -->
+        <div class="col-lg-7">
+            {% if calc %}
+            <div class="km-card mb-4 border-0 shadow-sm">
+                <div class="km-card-header bg-primary-subtle border-0">
+                    <h5 class="fw-bold text-primary mb-0">
+                        <i class="fa-solid fa-water me-2"></i>{{ calc.area }} ಎಕರೆ {{ calc.crop }} ನೀರಾವರಿ ಶಿಫಾರಸು
+                    </h5>
+                </div>
+                <div class="km-card-body p-4">
+                    <div class="row g-3 mb-4 text-center">
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <div class="text-muted small">ದೈನಂದಿನ ನೀರಿನ ಅಗತ್ಯ / Daily Volume</div>
+                                <div class="fs-4 fw-bold text-primary">{{ "{:,}".format(calc.daily_litres) }} <small style="font-size: 0.65rem;">Litres</small></div>
+                                <div class="small text-muted">For {{ calc.area }} Acres</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <div class="text-muted small">ಪಂಪ್ ಚಲಾಯಿಸುವ ಸಮಯ / Run Time</div>
+                                <div class="fs-4 fw-bold text-dark">{{ calc.run_time_hours }} <small style="font-size: 0.65rem;">Hours</small></div>
+                                <div class="small text-muted">Per irrigation cycle</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <div class="text-muted small">ನೀರಾವರಿ ಅಂತರ / Interval</div>
+                                <div class="fs-4 fw-bold text-success">{{ calc.interval_days }} <small style="font-size: 0.65rem;">Day(s)</small></div>
+                                <div class="small text-muted">Based on soil moisture</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if calc.savings_litres > 0 %}
+                    <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle d-flex align-items-center gap-3 mb-3">
+                        <i class="fa-solid fa-hand-holding-droplet fa-2x text-success"></i>
+                        <div>
+                            <strong class="text-success">ಜಲ ಸಂರಕ್ಷಣಾ ಉಳಿತಾಯ / Water Savings:</strong>
+                            <div class="text-dark small">
+                                Drip irrigation saves approximately <strong>{{ "{:,}".format(calc.savings_litres) }} Litres</strong> of groundwater per cycle compared to conventional furrow flooding!
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="p-3 bg-light rounded-3 small">
+                        <strong class="text-dark"><i class="fa-solid fa-circle-info text-primary me-1"></i>ಸ್ಮಾರ್ಟ್ ನೀರಾವರಿ ನಿಯಮಗಳು:</strong>
+                        <ul class="mb-0 mt-1 ps-3 text-muted">
+                            <li>Run drip systems early morning (6:00 AM - 9:00 AM) or late evening to minimize evaporation loss.</li>
+                            <li>Check soil moisture at 15cm depth before switching on borewell pumps.</li>
+                            <li>Postpone irrigation if rain forecast probability is above 60%.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <!-- Initial prompt -->
+            <div class="card border-0 rounded-4 p-5 text-center bg-white shadow-sm h-100 d-flex flex-column justify-content-center align-items-center">
+                <div class="km-stat-icon blue mb-3" style="width: 72px; height: 72px; font-size: 2.2rem;">
+                    <i class="fa-solid fa-droplet"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-2">ನಿಖರ ನೀರಾವರಿ ಲೆಕ್ಕಾಚಾರ ಮಾಡಿ</h4>
+                <p class="text-muted max-w-sm mb-0">Select your crop and growth stage to compute exact water volume and daily drip run-time hours.</p>
+            </div>
+            {% endif %}
+
+            <!-- DRIP SYSTEM MAINTENANCE GUIDE -->
+            <div class="km-card">
+                <div class="km-card-header">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fa-solid fa-wrench text-success me-2"></i>ಹನಿ ನೀರಾವರಿ ನಿರ್ವಹಣಾ ಸಲಹೆಗಳು / Drip Maintenance
+                    </h5>
+                </div>
+                <div class="km-card-body">
+                    <div class="vstack gap-2 small">
+                        <div class="p-2 border rounded-3 bg-light">
+                            <strong>1. ಫಿಲ್ಟರ್ ಸ್ವಚ್ಛತೆ (Filter Flushing):</strong> Screen / Disc ಫಿಲ್ಟರ್‌ಗಳನ್ನು ವಾರಕ್ಕೊಮ್ಮೆ ಬ್ರಷ್‌ನಿಂದ ತೊಳೆದು ಕಸ ತೆಗೆಯಬೇಕು. ಒತ್ತಡ ವ್ಯತ್ಯಾಸ 0.5 kg/cm² ಗಿಂತ ಹೆಚ್ಚಿದ್ದರೆ ತಕ್ಷಣ ಸ್ವಚ್ಛಗೊಳಿಸಿ.
+                        </div>
+                        <div class="p-2 border rounded-3 bg-light">
+                            <strong>2. ಡ್ರಿಪ್ಪರ್ ಬ್ಲಾಕ್ ನಿವಾರಣೆ (Acid Treatment):</strong> ಕೊಳವೆ ಬಾವಿ ನೀರಿನಲ್ಲಿ ಸುಣ್ಣದ ಅಂಶವಿದ್ದರೆ, 6 ತಿಂಗಳಿಗೊಮ್ಮೆ ಹೈಡ್ರೋಕ್ಲೋರಿಕ್ ಆಮ್ಲ (HCl) ಚಿಕಿತ್ಸೆ ನೀಡಿ ಹನಿ ರಂಧ್ರಗಳ ಬ್ಲಾಕ್ ತೆರವುಗೊಳಿಸಿ.
+                        </div>
+                        <div class="p-2 border rounded-3 bg-light">
+                            <strong>3. ಪೈಪ್ ತುದಿ ಫ್ಲಶಿಂಗ್ (End-Cap Flushing):</strong> ಪ್ರತಿ 15 ದಿನಗಳಿಗೊಮ್ಮೆ ಲ್ಯಾಟರಲ್ ಪೈಪ್‌ಗಳ ಕೊನೆಯ ಎಂಡ್‌ಕ್ಯಾಪ್ ತೆಗೆದು ನೀರು ವೇಗವಾಗಿ ಹರಿಯುವಂತೆ ಮಾಡಿ ಮಣ್ಣು-ಕಸ ಹೊರಹಾಕಿ.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

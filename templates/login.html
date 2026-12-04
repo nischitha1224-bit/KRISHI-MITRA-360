@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}ಲಾಗಿನ್ / Login - KRISHI MITRA 360°{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 rounded-4 shadow-sm p-4 p-md-5 bg-white">
+            <div class="text-center mb-4">
+                <div class="km-brand-logo mx-auto mb-3" style="width: 58px; height: 58px; font-size: 1.8rem;">
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+                <h3 class="fw-bold text-success mb-1">ರೈತರ ಲಾಗಿನ್</h3>
+                <h6 class="text-muted">Farmer & Admin Sign In</h6>
+                <p class="small text-muted">Access your personalized farming companion</p>
+            </div>
+
+            <!-- Fast Hackathon Demo Switcher -->
+            <div class="bg-light p-3 rounded-3 mb-4 border text-center">
+                <div class="small fw-bold text-muted mb-2 text-uppercase">
+                    <i class="fa-solid fa-bolt text-warning me-1"></i> Quick Demo Logins
+                </div>
+                <div class="d-flex gap-2 justify-content-center">
+                    <button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="fillDemo('ramanna', 'farmer123')">
+                        <i class="fa-solid fa-user me-1"></i> Demo Farmer
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="fillDemo('admin', 'admin123')">
+                        <i class="fa-solid fa-shield me-1"></i> Admin
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary fw-bold" onclick="fillDemo('expert', 'expert123')">
+                        <i class="fa-solid fa-graduation-cap me-1"></i> KVK Expert
+                    </button>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('login', next=request.args.get('next')) }}">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ಮೊಬೈಲ್ ಅಥವಾ ಬಳಕೆದಾರ ಹೆಸರು / Phone or Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="fa-solid fa-user text-success"></i></span>
+                        <input type="text" name="identifier" id="loginIdentifier" class="form-control" placeholder="9845012345 or ramanna" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label class="form-label fw-semibold mb-0">ಪಾಸ್‌ವರ್ಡ್ / Password</label>
+                        <a href="{{ url_for('forgot_password') }}" class="small text-muted text-decoration-none">Forgot password?</a>
+                    </div>
+                    <div class="input-group mt-1">
+                        <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-success"></i></span>
+                        <input type="password" name="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-km-primary btn-lg w-100 py-3 shadow">
+                        <i class="fa-solid fa-arrow-right-to-bracket me-2"></i>ಪ್ರವೇಶಿಸಿ / Login
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center mt-4 pt-3 border-top">
+                <span class="text-muted">ಹೊಸಬರೇ? New to Krishi Mitra?</span>
+                <a href="{{ url_for('register') }}" class="text-success fw-bold ms-1 text-decoration-none">ಇಲ್ಲಿ ನೋಂದಾಯಿಸಿ / Register</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function fillDemo(username, password) {
+    document.getElementById('loginIdentifier').value = username;
+    document.getElementById('loginPassword').value = password;
+}
+</script>
+{% endblock %}
